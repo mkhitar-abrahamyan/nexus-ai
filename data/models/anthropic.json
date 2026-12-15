@@ -521,46 +521,9 @@
       "speedScore": 72,
       "release": "2025-11-24",
       "knowledgeCutoff": "2025-05",
-      "status": "stable",
-      "endpoints": ["messages"]
-    },
-    "claude-sonnet-4-5-20250929": {
-      "provider": "anthropic",
-      "family": "claude-sonnet-4.5",
-      "inputModalities": ["text", "image"],
-      "outputModalities": ["text"],
-      "streaming": true,
-      "toolCalling": true,
-      "structuredOutputs": false,
-      "jsonMode": false,
-      "reasoning": {
-        "efforts": ["none", "minimal", "low", "medium", "high", "xhigh", "max"],
-        "maxTokens": 48000
-      },
-      "promptCaching": {
-        "explicit": true,
-        "ttls": ["5m", "1h"],
-        "minTokens": 1024,
-        "maxBreakpoints": 4
-      },
-      "toolChoice": true,
-      "parallelToolCalls": true,
-      "topK": true,
-      "penalties": false,
-      "seed": false,
-      "maxContextTokens": 200000,
-      "maxOutputTokens": 64000,
-      "costPer1kInput": 0.003,
-      "costPer1kOutput": 0.015,
-      "costPer1kCachedInput": 0.00030000000000000003,
-      "costPer1kCacheWrite": 0.00375,
-      "qualityScore": 90,
-      "speedScore": 86,
-      "release": "2025-09-29",
-      "knowledgeCutoff": "2025-01",
       "status": "deprecated",
       "endpoints": ["messages"],
-      "notes": "Anthropic retires it on 2026-11-30; migrate to claude-sonnet-5-5."
+      "notes": "Anthropic retires it on 2027-01-22; migrate to claude-opus-5-5."
     }
   }
 }

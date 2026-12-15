@@ -63,6 +63,8 @@ test('every seeded misconfiguration is reported, each by its own check', async (
     env: {},
     resolvePackage: (name) => name === 'zod',
     now: () => new Date('2027-06-01T00:00:00.000Z'),
+    // A window shorter than the bundled registry's age on that date, whenever it was last verified.
+    registryMaxAgeDays: 30,
     database: { client: new DatabaseSync(':memory:') },
     redis: {
       ping: () => {

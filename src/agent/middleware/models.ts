@@ -74,7 +74,7 @@ export type DynamicModelContext = AgentMiddlewareContext & { request: Completion
  * model the request already names.
  *
  * ```ts
- * dynamicModel(({ state }) => (state.iterations >= 4 ? 'gpt-5' : 'gpt-5-mini'))
+ * dynamicModel(({ state }) => (state.iterations >= 4 ? 'gpt-6.2-sol' : 'gpt-6.1-terra'))
  * ```
  */
 export function dynamicModel(

@@ -358,14 +358,20 @@ export interface VideoPrice {
   currency?: string;
 }
 
+const OMNI_PRICE: VideoPrice = {
+  perSecond: { '360p': 0.023172, '720p': 0.069504, '1080p': 0.104256, '4k': 0.208512 },
+};
+
 /**
  * List prices on the Gemini API's paid tier, in dollars per second with sound, as published on
- * 2026-10-20. Gemini Omni Flash is billed by output token, 5,792 a second of 720p video at $17.50 a
- * million, which is the rate here; Google publishes no rate for its other sizes, which stay unpriced.
- * The Veo 3.1 previews shut down on 2026-10-22. An account priced otherwise passes its own as `prices`.
+ * 2026-12-15. Gemini Omni Flash is billed by output token at $12 a million: 1,931 a second of 360p, 5,792
+ * of 720p, 8,688 of 1080p, and 17,376 of 4K. Google routes `gemini-omni-1.1-flash` to 1.2 at 1.2's rates
+ * since 2026-12-10. The Veo 3.1 previews shut down on 2026-10-22. An account priced otherwise passes its
+ * own as `prices`.
  */
 export const VIDEO_PRICES: Readonly<Record<string, VideoPrice>> = {
-  'gemini-omni-1.1-flash': { perSecond: { '720p': 0.10136 } },
+  'gemini-omni-1.2-flash': OMNI_PRICE,
+  'gemini-omni-1.1-flash': OMNI_PRICE,
   'veo-3.1-generate-preview': { perSecond: { '720p': 0.4, '1080p': 0.4, '4k': 0.6 } },
   'veo-3.1-fast-generate-preview': { perSecond: { '720p': 0.1, '1080p': 0.12, '4k': 0.3 } },
   'veo-3.1-lite-generate-preview': { perSecond: { '720p': 0.05, '1080p': 0.08 } },

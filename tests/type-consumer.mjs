@@ -1105,7 +1105,7 @@ const editedVideo: Promise<VideoJobRef> = videoManager.start({
   prompt: 'make it winter',
   video: { mode: 'edit', input: { location: { kind: 'url', url: 'https://example.com/a.mp4' }, mimeType: 'video/mp4' } },
 });
-const omniCost: number | undefined = priceVideo('gemini-omni-1.1-flash', 6)?.amount;
+const omniCost: number | undefined = priceVideo('gemini-omni-1.2-flash', 6)?.amount;
 void [continuedVideo, editedVideo, omniCost];
 // A video made after reference videos, and Gemini Omni Flash on Vertex AI.
 const referencedVideo: Promise<VideoJobRef> = videoManager.start({
@@ -1118,7 +1118,7 @@ const vertexOmni = new GoogleVideoProvider({
   accessToken: async () => 'token',
   baseUrl: 'https://us-central1-aiplatform.googleapis.com/v1/projects/p/locations/us-central1',
   interactionsBaseUrl: 'https://aiplatform.googleapis.com/v1beta1/projects/p/locations/global',
-  models: ['gemini-omni-1.1-flash-preview'],
+  models: ['gemini-omni-1.2-flash'],
 });
 const referenceKind: VideoInputKind = 'reference-videos';
 void [referencedVideo, vertexOmni, referenceKind];

@@ -916,7 +916,7 @@ test('createOpenAIEmbeddingProvider returns the embedding list', async () => {
 
 test('createGeminiEmbeddingProvider maps to batchEmbedContents', async () => {
   await withStubbedFetch({ embeddings: [{ values: [1] }] }, async (seen) => {
-    const embed = createGeminiEmbeddingProvider({ apiKey: 'key', model: 'text-embedding-004' });
+    const embed = createGeminiEmbeddingProvider({ apiKey: 'key', model: 'gemini-embedding-001' });
     const vectors = await embed(['a']);
 
     assert.match(String(seen.url), /batchEmbedContents/);

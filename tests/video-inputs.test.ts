@@ -183,7 +183,7 @@ test('proof: a video extended from its own job and a video of the application’
 
   // Gemini Omni Flash: made, then extended from its own interaction, then an uploaded video edited.
   const made = await generate({ provider: 'omni', prompt: 'A marble rolling down a track', durationSeconds: 6 });
-  assert.equal(made.ref.model, 'gemini-omni-1.1-flash', 'Omni is the Gemini API’s default');
+  assert.equal(made.ref.model, 'gemini-omni-1.2-flash', 'Omni is the Gemini API’s default');
   assert.deepEqual(await bytesOf(store, made), MP4);
   const extended = await generate({
     provider: 'omni',
@@ -193,14 +193,14 @@ test('proof: a video extended from its own job and a video of the application’
   });
   const created = () => omniApi.calls.filter((call) => call.method === 'POST' && call.url.endsWith('/interactions'));
   assert.deepEqual(created()[0]?.body, {
-    model: 'gemini-omni-1.1-flash',
+    model: 'gemini-omni-1.2-flash',
     input: 'A marble rolling down a track',
     response_format: { type: 'video', duration: '6s' },
     background: true,
     store: true,
   });
   assert.deepEqual(created()[1]?.body, {
-    model: 'gemini-omni-1.1-flash',
+    model: 'gemini-omni-1.2-flash',
     input: 'The marble lands in a cup',
     response_format: { type: 'video', duration: '4s' },
     background: true,
@@ -224,7 +224,7 @@ test('proof: a video extended from its own job and a video of the application’
     (call) => call.method === 'GET' && call.url.endsWith(`/interactions/${made.ref.id}`),
   );
   assert.equal(reads.length, 2, 'in progress, then done; the download reads what the poll kept');
-  assert.ok(Math.abs((made.cost?.amount ?? 0) - 6 * 0.10136) < 1e-9, 'priced by its output tokens per second');
+  assert.ok(Math.abs((made.cost?.amount ?? 0) - 6 * 0.069504) < 1e-9, 'priced by its output tokens per second');
 
   // Veo on Vertex: made into Cloud Storage, then extended from what it wrote there.
   const veoMade = await generate({ provider: 'veo', prompt: 'A lighthouse at dusk' });
@@ -306,7 +306,7 @@ test('a video a model cannot work from is refused before anything is sent', asyn
   const omniRef = {
     provider: 'google',
     id: 'int-9',
-    model: 'gemini-omni-1.1-flash',
+    model: 'gemini-omni-1.2-flash',
     createdAt: '2026-10-20T00:00:00.000Z',
   };
   const runwayRef = { provider: 'runway', id: 'task-9', model: 'gen4.5', createdAt: '2026-10-20T00:00:00.000Z' };
@@ -391,7 +391,7 @@ test('Gemini Omni Flash: a failed, a cancelled, and a removed interaction, and a
       fail: { code: 3, message: 'The prompt was blocked for safety', status: 'INVALID_ARGUMENT' },
     }).fetch,
   });
-  const ref = await failing.submit({ prompt: 'x', model: 'gemini-omni-1.1-flash' }, context);
+  const ref = await failing.submit({ prompt: 'x', model: 'gemini-omni-1.2-flash' }, context);
   assert.equal((await failing.poll(ref, context)).status, 'running');
   const failed = await failing.poll(ref, context);
   assert.equal(failed.status, 'failed');
@@ -405,7 +405,7 @@ test('Gemini Omni Flash: a failed, a cancelled, and a removed interaction, and a
   const api = interactionsApi({ uri: true });
   const omni = new GoogleVideoProvider({ apiKey: 'key', fetch: api.fetch });
   assert.equal(omni.info.capabilities.supportsCancel, true);
-  const running = await omni.submit({ prompt: 'x', model: 'gemini-omni-1.1-flash' }, context);
+  const running = await omni.submit({ prompt: 'x', model: 'gemini-omni-1.2-flash' }, context);
   await omni.cancel(running, context);
   assert.equal((await omni.poll(running, context)).status, 'cancelled');
   assert.ok(
@@ -413,7 +413,7 @@ test('Gemini Omni Flash: a failed, a cancelled, and a removed interaction, and a
   );
 
   const done = await omni.submit(
-    { prompt: 'x', model: 'gemini-omni-1.1-flash', aspectRatio: '9:16', resolution: '1080p' },
+    { prompt: 'x', model: 'gemini-omni-1.2-flash', aspectRatio: '9:16', resolution: '1080p' },
     context,
   );
   assert.deepEqual(api.calls.at(-1)?.body?.response_format, {
@@ -427,7 +427,7 @@ test('Gemini Omni Flash: a failed, a cancelled, and a removed interaction, and a
   assert.match(JSON.stringify(completed.raw), /files\/f1:download/, 'the URI is kept as it is');
   // A video returned inline is not kept in the raw state, which an operation may store.
   const inline = new GoogleVideoProvider({ apiKey: 'key', fetch: interactionsApi().fetch });
-  const held = await inline.submit({ prompt: 'x', model: 'gemini-omni-1.1-flash' }, context);
+  const held = await inline.submit({ prompt: 'x', model: 'gemini-omni-1.2-flash' }, context);
   await inline.poll(held, context);
   const settled = JSON.stringify((await inline.poll(held, context)).raw);
   assert.ok(!settled.includes(Buffer.from(MP4).toString('base64')), 'no video bytes in the raw state');
@@ -465,7 +465,7 @@ test('the conformance suite checks extending and editing, and continuing a job, 
   const incoherent = new MockVideoProvider({ capabilities: { inputs: ['image'], continuesJobs: true } });
   const bad = await runVideoConformance(incoherent, { pollIntervalMs: 1 });
   assert.match(bad.failures.join(), /continues jobs, but takes no video/);
-  assert.equal(VIDEO_PRICES['gemini-omni-1.1-flash'] !== undefined, true);
+  assert.equal(VIDEO_PRICES['gemini-omni-1.2-flash'] !== undefined, true);
 });
 
 /** The ffmpeg fixture clip, its movie header saying it runs `seconds` long. */
@@ -598,19 +598,18 @@ test('Gemini Omni Flash on Vertex AI: the global location’s interactions, with
       'https://us-central1-aiplatform.googleapis.com/v1/projects/acme-video/locations/us-central1/publishers/google',
     fetch: api.fetch,
   });
-  assert.ok(vertex.info.capabilities.models.includes('gemini-omni-1.1-flash-preview'));
-  assert.equal(
-    vertex.info.capabilities.defaultModel,
-    'veo-3.1-generate-001',
-    'Veo stays the default; Omni is in preview',
-  );
+  assert.ok(vertex.info.capabilities.models.includes('gemini-omni-1.2-flash'));
+  assert.equal(vertex.info.capabilities.defaultModel, 'veo-3.1-generate-001', 'Veo stays the default on Vertex');
   const manager = new VideoManager({ providers: { vertex }, pollIntervalMs: 1 });
-  const ref = await manager.start({ model: 'gemini-omni-1.1-flash-preview', prompt: 'A lighthouse' });
+  const ref = await manager.start({ model: 'gemini-omni-1.2-flash', prompt: 'A lighthouse' });
   const result = await manager.resume(ref, { delivery: 'bytes' });
   assert.equal(result.videos.length, 1);
   assert.equal(api.calls[0]?.url, `${global}/interactions`, 'created at the global location, whatever region Veo uses');
   assert.ok(api.calls.every((call) => call.headers.get('authorization') === 'Bearer ya29.token'));
-  assert.equal(result.cost, undefined, 'no Vertex price is published for the preview, so it is not called free');
+  assert.ok(
+    Math.abs((result.cost?.amount ?? 0) - 8 * 0.069504) < 1e-9,
+    'Omni 1.2 is generally available under one name, priced at its published rate',
+  );
 
   // The address can be given, and a baseUrl that names no project needs it.
   const given = interactionsApi({ base: 'https://aiplatform.googleapis.com/v1beta1/projects/other/locations/global' });
@@ -621,7 +620,7 @@ test('Gemini Omni Flash on Vertex AI: the global location’s interactions, with
     fetch: given.fetch,
   });
   const context = { requestId: 'r', signal: new AbortController().signal, attempt: 1 };
-  await explicit.submit({ prompt: 'x', model: 'gemini-omni-1.1-flash-preview' }, context);
+  await explicit.submit({ prompt: 'x', model: 'gemini-omni-1.2-flash' }, context);
   assert.equal(
     given.calls[0]?.url,
     'https://aiplatform.googleapis.com/v1beta1/projects/other/locations/global/interactions',
@@ -632,7 +631,7 @@ test('Gemini Omni Flash on Vertex AI: the global location’s interactions, with
     fetch: given.fetch,
   });
   await assert.rejects(
-    nameless.submit({ prompt: 'x', model: 'gemini-omni-1.1-flash-preview' }, context),
+    nameless.submit({ prompt: 'x', model: 'gemini-omni-1.2-flash' }, context),
     /needs interactionsBaseUrl/,
   );
 });

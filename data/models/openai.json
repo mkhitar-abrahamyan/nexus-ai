@@ -1,6 +1,41 @@
 {
   "provider": "openai",
   "models": {
+    "gpt-6.3-astra": {
+      "provider": "openai",
+      "family": "gpt-6.3",
+      "inputModalities": ["text", "image"],
+      "outputModalities": ["text"],
+      "streaming": true,
+      "toolCalling": true,
+      "structuredOutputs": true,
+      "jsonMode": true,
+      "reasoning": {
+        "efforts": ["low", "medium", "high", "xhigh", "max"]
+      },
+      "promptCaching": {
+        "explicit": false,
+        "ttls": ["5m"]
+      },
+      "toolChoice": true,
+      "parallelToolCalls": true,
+      "topK": false,
+      "seed": true,
+      "penalties": true,
+      "maxContextTokens": 1050000,
+      "maxOutputTokens": 128000,
+      "costPer1kInput": 0.008,
+      "costPer1kOutput": 0.04,
+      "costPer1kCachedInput": 0.0004,
+      "qualityScore": 100,
+      "speedScore": 72,
+      "release": "2026-12-11",
+      "knowledgeCutoff": "2026-05-18",
+      "status": "stable",
+      "endpoints": ["responses"],
+      "costPer1kCacheWrite": 0.01,
+      "notes": "OpenAI flagship for the hardest reasoning and agentic work. Tool calling requires the Responses API, so it is sent through Responses. Rejects reasoning effort none."
+    },
     "gpt-6.2-astra": {
       "provider": "openai",
       "family": "gpt-6.2",
@@ -34,7 +69,7 @@
       "status": "stable",
       "endpoints": ["chat", "responses"],
       "costPer1kCacheWrite": 0.01,
-      "notes": "OpenAI flagship for the hardest reasoning and agentic work. Rejects reasoning effort none."
+      "notes": "Superseded by gpt-6.3-astra. Rejects reasoning effort none."
     },
     "gpt-6.2-sol": {
       "provider": "openai",
@@ -708,142 +743,6 @@
       "endpoints": ["chat", "responses"],
       "notes": "OpenAI shuts it down on 2027-04-01; migrate to gpt-6-sol."
     },
-    "gpt-5": {
-      "provider": "openai",
-      "family": "gpt-5",
-      "inputModalities": ["text", "image"],
-      "outputModalities": ["text"],
-      "streaming": true,
-      "toolCalling": true,
-      "structuredOutputs": true,
-      "jsonMode": true,
-      "reasoning": {
-        "efforts": ["none", "low", "medium", "high", "xhigh", "max"]
-      },
-      "promptCaching": {
-        "explicit": false,
-        "ttls": ["5m"]
-      },
-      "toolChoice": true,
-      "parallelToolCalls": true,
-      "topK": false,
-      "seed": true,
-      "penalties": true,
-      "maxContextTokens": 400000,
-      "maxOutputTokens": 128000,
-      "costPer1kInput": 0.00125,
-      "costPer1kOutput": 0.01,
-      "costPer1kCachedInput": 0.000125,
-      "qualityScore": 88,
-      "speedScore": 80,
-      "release": "2025",
-      "knowledgeCutoff": "2024-09-30",
-      "status": "deprecated",
-      "endpoints": ["chat", "responses"],
-      "notes": "OpenAI shuts it down on 2026-12-11; migrate to gpt-6.1-sol."
-    },
-    "gpt-5-pro": {
-      "provider": "openai",
-      "family": "gpt-5",
-      "inputModalities": ["text", "image"],
-      "outputModalities": ["text"],
-      "streaming": true,
-      "toolCalling": true,
-      "structuredOutputs": false,
-      "jsonMode": true,
-      "reasoning": {
-        "efforts": ["none", "low", "medium", "high", "xhigh", "max"]
-      },
-      "promptCaching": {
-        "explicit": false,
-        "ttls": ["5m"]
-      },
-      "toolChoice": true,
-      "parallelToolCalls": true,
-      "topK": false,
-      "seed": true,
-      "penalties": true,
-      "maxContextTokens": 400000,
-      "maxOutputTokens": 128000,
-      "costPer1kInput": 0.015,
-      "costPer1kOutput": 0.12,
-      "costPer1kCachedInput": 0.0015,
-      "qualityScore": 90,
-      "speedScore": 50,
-      "release": "2025",
-      "knowledgeCutoff": "2024-09-30",
-      "status": "deprecated",
-      "endpoints": ["responses"],
-      "notes": "OpenAI shuts it down on 2026-12-11; migrate to gpt-6.1-sol with pro reasoning in the Responses API."
-    },
-    "gpt-5-mini": {
-      "provider": "openai",
-      "family": "gpt-5",
-      "inputModalities": ["text", "image"],
-      "outputModalities": ["text"],
-      "streaming": true,
-      "toolCalling": true,
-      "structuredOutputs": true,
-      "jsonMode": true,
-      "reasoning": {
-        "efforts": ["none", "low", "medium", "high", "xhigh", "max"]
-      },
-      "promptCaching": {
-        "explicit": false,
-        "ttls": ["5m"]
-      },
-      "toolChoice": true,
-      "parallelToolCalls": true,
-      "topK": false,
-      "seed": true,
-      "penalties": true,
-      "maxContextTokens": 400000,
-      "maxOutputTokens": 128000,
-      "costPer1kInput": 0.00025,
-      "costPer1kOutput": 0.002,
-      "costPer1kCachedInput": 0.000025,
-      "qualityScore": 84,
-      "speedScore": 94,
-      "release": "2025",
-      "knowledgeCutoff": "2024-05-31",
-      "status": "deprecated",
-      "endpoints": ["chat", "responses"],
-      "notes": "OpenAI shuts it down on 2026-12-11; migrate to gpt-6.1-terra."
-    },
-    "gpt-5-nano": {
-      "provider": "openai",
-      "family": "gpt-5",
-      "inputModalities": ["text", "image"],
-      "outputModalities": ["text"],
-      "streaming": true,
-      "toolCalling": true,
-      "structuredOutputs": true,
-      "jsonMode": true,
-      "reasoning": {
-        "efforts": ["none", "low", "medium", "high", "xhigh", "max"]
-      },
-      "promptCaching": {
-        "explicit": false,
-        "ttls": ["5m"]
-      },
-      "toolChoice": true,
-      "parallelToolCalls": true,
-      "topK": false,
-      "seed": true,
-      "penalties": true,
-      "maxContextTokens": 400000,
-      "maxOutputTokens": 128000,
-      "costPer1kInput": 0.00005,
-      "costPer1kOutput": 0.0004,
-      "costPer1kCachedInput": 0.000005000000000000001,
-      "qualityScore": 76,
-      "speedScore": 99,
-      "release": "2025",
-      "knowledgeCutoff": "2024-05-31",
-      "status": "deprecated",
-      "endpoints": ["chat", "responses"],
-      "notes": "OpenAI shuts it down on 2026-12-11; migrate to gpt-6-luna."
-    },
     "gpt-4.1": {
       "provider": "openai",
       "family": "gpt-4.1",
@@ -927,53 +826,6 @@
       "status": "deprecated",
       "endpoints": ["chat", "responses"],
       "notes": "OpenAI shuts down its snapshots on 2027-01-14; migrate to gpt-6-luna."
-    },
-    "o3": {
-      "provider": "openai",
-      "family": "o-series",
-      "inputModalities": ["text", "image"],
-      "outputModalities": ["text"],
-      "streaming": true,
-      "toolCalling": true,
-      "structuredOutputs": true,
-      "jsonMode": true,
-      "reasoning": {
-        "efforts": ["low", "medium", "high"]
-      },
-      "maxContextTokens": 200000,
-      "maxOutputTokens": 100000,
-      "costPer1kInput": 0.002,
-      "costPer1kOutput": 0.008,
-      "costPer1kCachedInput": 0.0005,
-      "qualityScore": 84,
-      "speedScore": 66,
-      "release": "2025",
-      "status": "deprecated",
-      "endpoints": ["chat", "responses"],
-      "notes": "OpenAI shuts it down on 2026-12-11; migrate to gpt-6.1-sol."
-    },
-    "o3-pro": {
-      "provider": "openai",
-      "family": "o-series",
-      "inputModalities": ["text", "image"],
-      "outputModalities": ["text"],
-      "streaming": false,
-      "toolCalling": true,
-      "structuredOutputs": true,
-      "jsonMode": true,
-      "reasoning": {
-        "efforts": ["low", "medium", "high"]
-      },
-      "maxContextTokens": 200000,
-      "maxOutputTokens": 100000,
-      "costPer1kInput": 0.02,
-      "costPer1kOutput": 0.08,
-      "qualityScore": 86,
-      "speedScore": 40,
-      "release": "2025",
-      "status": "deprecated",
-      "endpoints": ["responses"],
-      "notes": "OpenAI shuts it down on 2026-12-11; migrate to gpt-6.1-sol with pro reasoning in the Responses API."
     },
     "gpt-oss-120b": {
       "provider": "openai",

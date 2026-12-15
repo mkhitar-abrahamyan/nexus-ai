@@ -32,7 +32,7 @@ const ai = new NexusAI({
     providers: {
       openai: new OpenAIVoiceProvider({
         apiKey: process.env.OPENAI_API_KEY!,
-        transcriptionModel: 'gpt-4o-transcribe',
+        transcriptionModel: 'gpt-transcribe',
       }),
     },
   },
@@ -245,7 +245,7 @@ registered, or no provider supports the operation; it names the provider and car
 `VoiceCapabilityError` means the named provider lacks the operation.
 
 `OpenAIVoiceProvider`, from `nexus-ai-pro/voice/openai`, takes `OpenAIVoiceProviderConfig`: the API
-key, base URL, organization, `transcriptionModel` (`gpt-4o-transcribe` by default), `speechModel`
+key, base URL, organization, `transcriptionModel` (`gpt-transcribe` by default), `speechModel`
 (`gpt-4o-mini-tts`), `defaultVoice` (`alloy`), extra headers, and a `fetch`.
 
 `GoogleVoiceProvider`, from `nexus-ai-pro/voice/google`, is Gemini, through `generateContent`. It takes

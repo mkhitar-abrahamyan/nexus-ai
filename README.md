@@ -349,8 +349,8 @@ Shipped so far:
 - 3.0 the three defaults 2.21 previewed, on: tracing written as it runs, the Redis dispatch index, and
   `hash-v2` for a new deployment, with `useDefaults('2.x')` for an application that upgrades first;
   and the studio's sign-in, stable, proven against a real OpenID Connect provider on every build;
-- 3.1 the model registry, current as of 2026-11-20: Claude Fable 5.2 and Haiku 5.5, GPT-6.2 Astra
-  and Sol and GPT-6.1 Terra, Gemini 4, and Mistral Large 4, with shut-down models removed.
+- 3.1.1 the model registry, current as of 2026-12-15: GPT-6.3 Astra, Gemini Omni 1.2, OpenAI
+  `gpt-transcribe`, and current provider pricing, with shut-down models removed.
 
 Upgrading from 2.x: 3.0 turns on three defaults 2.x kept opt-in, and `useDefaults('2.x')` keeps them
 off until you are ready; from 1.x, `npx nexus migrate src --write` moves your imports.

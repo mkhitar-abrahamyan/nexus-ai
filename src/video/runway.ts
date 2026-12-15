@@ -21,16 +21,18 @@ const BASE_URL = 'https://api.dev.runwayml.com';
 const API_VERSION = '2024-11-06';
 const DEFAULT_MODEL = 'gen4.5';
 /**
- * The models Runway's API names, as its SDK listed them on 2026-10-20: every text-to-video model, and
- * Aleph, which only changes a video it is given.
+ * The models Runway's API names, as its SDK and changelog listed them on 2026-12-15: every text-to-video
+ * model, and Aleph, which only changes a video it is given.
  */
 const RUNWAY_MODELS = [
   'gen4.5',
   'veo3.1',
   'veo3.1_fast',
+  'gemini_omni_flash_1.2',
   'gemini_omni_flash_1.1',
   'gemini_omni_flash',
   'seedance2_5',
+  'seedance2_5_flash',
   'seedance2',
   'seedance2_fast',
   'seedance2_mini',
@@ -52,7 +54,9 @@ const REFERENCED: Partial<VideoModelCapabilities> = {
   referenceVideoSeconds: { total: 15 },
 };
 /** Reference videos Runway names by their type; Omni's are bare. */
-const BARE_REFERENCE_VIDEOS = new Set(['gemini_omni_flash_1.1']);
+const BARE_REFERENCE_VIDEOS = new Set(['gemini_omni_flash_1.2', 'gemini_omni_flash_1.1']);
+/** The Omni versions that take a video to extend or edit, with a mode, a ratio, and an added duration. */
+const OMNI_VIDEO_MODES = new Set(['gemini_omni_flash_1.2', 'gemini_omni_flash_1.1']);
 /** The image-to-video models that take reference videos too. */
 const IMAGE_REFERENCE_VIDEOS = new Set(['wan3', 'wan3_prime']);
 const VEO: Partial<VideoModelCapabilities> = {
@@ -76,10 +80,21 @@ const BY_MODEL: Record<string, Partial<VideoModelCapabilities>> = {
   seedance2_fast: REFERENCED,
   seedance2_mini: REFERENCED,
   seedance2_5: REFERENCED,
+  seedance2_5_flash: REFERENCED,
   hailuo3: REFERENCED,
   wan3: { ...REFERENCED, maxReferences: 10 },
   wan3_prime: { ...REFERENCED, maxReferences: 10 },
   grok_imagine_1_5: { inputs: ['image', 'references'] },
+  'gemini_omni_flash_1.2': {
+    inputs: ['image', 'references', 'reference-videos', 'extend', 'edit'],
+    maxReferenceVideos: 3,
+    referenceVideoSeconds: { each: 3 },
+    durations: OMNI_LENGTHS,
+    extendDurations: OMNI_LENGTHS,
+    audio: 'none',
+    supportsSeed: false,
+    continuesJobs: true,
+  },
   'gemini_omni_flash_1.1': {
     inputs: ['image', 'references', 'reference-videos', 'extend', 'edit'],
     maxReferenceVideos: 3,
@@ -235,7 +250,7 @@ export class RunwayVideoProvider implements VideoProvider {
     const video = request.video as NonNullable<VideoProviderRequest['video']>;
     const body: Record<string, unknown> = { model: request.model, videoUri: await this.videoUri(video, context) };
     if (request.prompt.trim()) body.promptText = request.prompt;
-    if (request.model === 'gemini_omni_flash_1.1') {
+    if (OMNI_VIDEO_MODES.has(request.model ?? '')) {
       body.mode = video.mode;
       // Extending, the duration is what is added; editing, the video keeps its own.
       if (video.mode === 'extend' && request.durationSeconds !== undefined) body.duration = request.durationSeconds;

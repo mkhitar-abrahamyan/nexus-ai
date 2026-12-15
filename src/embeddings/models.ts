@@ -14,7 +14,7 @@ import { DEFAULT_CURRENCY, formatCost } from '../optimizer/cost-budget.js';
  * `embeddings.models.registry` when exact numbers matter.
  */
 export const EMBEDDING_REGISTRY_PROVENANCE = {
-  verifiedAt: '2026-08-31',
+  verifiedAt: '2026-12-15',
   source: 'provider documentation',
 } as const;
 
@@ -96,17 +96,6 @@ export const KNOWN_EMBEDDING_MODELS: Record<string, EmbeddingModelCapabilities> 
     source: 'https://ai.google.dev/gemini-api/docs/pricing',
     notes:
       'One vector for text, images (up to 6, PNG or JPEG), audio (up to 180 s, MP3 or WAV), video (up to 120 s, MP4 or MOV, its sound not heard), and a PDF (up to 6 pages) together. Reads its task from a text prefix, not a task type. Audio is billed by the second, video by the frame it takes: one a second, at most 32.',
-  }),
-  'text-embedding-004': embeddingModel({
-    provider: 'google',
-    family: 'text-embedding',
-    dimensions: 768,
-    maxInputTokens: 2048,
-    maxBatchSize: 100,
-    costPer1kInput: 0,
-    inputTypes: ['document', 'query', 'classification', 'clustering'],
-    status: 'stable',
-    notes: 'Not separately priced on the free tier; set a price through embeddings.models.registry when billed.',
   }),
   'embed-v4.0': embeddingModel({
     provider: 'cohere',

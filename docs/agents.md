@@ -524,7 +524,7 @@ context plus the request about to go out, and returns the model to use. For exam
 for the first steps and a stronger one once the task proves hard:
 
 ```ts
-dynamicModel(({ state }) => (state.iterations >= 4 ? 'gpt-5' : 'gpt-5-mini'))
+dynamicModel(({ state }) => (state.iterations >= 4 ? 'gpt-6.2-sol' : 'gpt-6.1-terra'))
 ```
 
 **Tool selection.** An agent with 150 tools otherwise sends 150 schemas on every call. Those tokens

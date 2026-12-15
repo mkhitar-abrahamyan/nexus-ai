@@ -109,7 +109,7 @@ interface Entry {
  *   providers: { openai: { apiKey: process.env.OPENAI_KEY } },
  *   lifecycle: { credentials: tenantCredentials({ secrets: awsSecrets(new SecretsManager({})) }) },
  * });
- * await ai.complete({ model: 'gpt-5', tenantId: 'acme', messages }); // acme's own key
+ * await ai.complete({ model: 'gpt-6.2-sol', tenantId: 'acme', messages }); // acme's own key
  * ```
  */
 export function tenantCredentials(options: TenantCredentialsOptions): TenantCredentials {

@@ -1,7 +1,7 @@
 {
   "aliases": {
     "gpt-5.6": "gpt-5.6-sol",
-    "openai/best": "gpt-6.2-astra",
+    "openai/best": "gpt-6.3-astra",
     "openai/pro": "gpt-5.5-pro",
     "openai/balanced": "gpt-6.2-sol",
     "openai/fast": "gpt-6-luna",
@@ -32,6 +32,7 @@
     "deepseek/fast": "deepseek/deepseek-flash",
     "deepseek/cheap": "deepseek/deepseek-flash",
     "deepseek/deepseek-v4-flash": "deepseek/deepseek-flash",
+    "deepseek/deepseek-v4-flash-vision-exp": "deepseek/deepseek-flash",
     "cohere/best": "cohere/command-a-plus-05-2026",
     "cohere/reasoning": "cohere/command-a-reasoning-08-2025",
     "cohere/vision": "cohere/command-a-vision-07-2025",
@@ -55,8 +56,6 @@
     "claude-opus-4-5-latest": "claude-opus-4-5-20251101",
     "claude-sonnet-4.6": "claude-sonnet-4-6",
     "claude-sonnet-4-6-latest": "claude-sonnet-4-6",
-    "claude-sonnet-4.5": "claude-sonnet-4-5-20250929",
-    "claude-sonnet-4-5": "claude-sonnet-4-5-20250929",
     "claude-haiku-4.5": "claude-haiku-4-5-20251001",
     "claude-haiku-4-5": "claude-haiku-4-5-20251001",
     "claude-haiku-4-5-latest": "claude-haiku-4-5-20251001",
@@ -68,317 +67,312 @@
     "gpt-5.6": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "openai/best": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "openai/pro": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "openai/balanced": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "openai/fast": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "openai/cheap": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "openai/coding": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "openai/codex": {
       "stage": "deprecated",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "anthropic/best": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "anthropic/balanced": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "anthropic/fast": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "google/best": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "google/balanced": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "google/fast": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "google/cheap": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "groq/best": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "groq/fast": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "groq/cheap": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "mistral/best": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "mistral/balanced": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "mistral/fast": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "mistral/cheap": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "mistral/coding": {
-      "stage": "stable",
+      "stage": "deprecated",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "mistral/mistral-large-4": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "mistral/mistral-medium-3.5": {
       "stage": "deprecated",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "mistral/mistral-small-4": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "mistral/mistral-large-3": {
       "stage": "deprecated",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "deepseek/best": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "deepseek/balanced": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "deepseek/fast": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "deepseek/cheap": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "deepseek/deepseek-v4-flash": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
+    },
+    "deepseek/deepseek-v4-flash-vision-exp": {
+      "stage": "stable",
+      "floating": false,
+      "verifiedAt": "2026-12-15"
     },
     "cohere/best": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "cohere/reasoning": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "cohere/vision": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "cohere/coding": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "cohere/fast": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-fable-5.2": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-haiku-5.5": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-fable-5.1": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-opus-5.5": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-sonnet-5.5": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-fable-5.0": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-opus-5.0": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-sonnet-5.0": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-opus-4.8": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-opus-4.7": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-opus-4-7-latest": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-opus-4.6": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-opus-4-6-latest": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-opus-4.5": {
-      "stage": "stable",
+      "stage": "deprecated",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-opus-4-5": {
-      "stage": "stable",
+      "stage": "deprecated",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-opus-4-5-latest": {
-      "stage": "stable",
+      "stage": "deprecated",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-sonnet-4.6": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-sonnet-4-6-latest": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
-    },
-    "claude-sonnet-4.5": {
-      "stage": "deprecated",
-      "floating": false,
-      "verifiedAt": "2026-11-20"
-    },
-    "claude-sonnet-4-5": {
-      "stage": "deprecated",
-      "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-haiku-4.5": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-haiku-4-5": {
       "stage": "stable",
       "floating": false,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "claude-haiku-4-5-latest": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "gemini-pro-latest": {
       "stage": "preview",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "gemini-flash-latest": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     },
     "gemini-flash-lite-latest": {
       "stage": "stable",
       "floating": true,
-      "verifiedAt": "2026-11-20"
+      "verifiedAt": "2026-12-15"
     }
   }
 }

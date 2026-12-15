@@ -18,7 +18,7 @@
       "seed": true,
       "penalties": true,
       "maxContextTokens": 1000000,
-      "maxOutputTokens": 8192,
+      "maxOutputTokens": 262144,
       "costPer1kInput": 0.0007,
       "costPer1kOutput": 0.0021000000000000003,
       "qualityScore": 94,
@@ -196,9 +196,9 @@
       "qualityScore": 84,
       "speedScore": 86,
       "release": "2025-08",
-      "status": "stable",
+      "status": "deprecated",
       "endpoints": ["chat"],
-      "notes": "Code model for fill-in-the-middle and code generation."
+      "notes": "Code model for fill-in-the-middle and code generation. Mistral retires it on 2026-12-31 and names no replacement."
     },
     "mistral/mistral-moderation-2603": {
       "provider": "mistral",

@@ -19,7 +19,7 @@ export interface OpenAIVoiceProviderConfig {
   baseUrl?: string;
   /** Sent as the `OpenAI-Organization` header. */
   organization?: string;
-  /** Transcription model. Defaults to `gpt-4o-transcribe`. */
+  /** Transcription model. Defaults to `gpt-transcribe`. */
   transcriptionModel?: string;
   /** Speech model. Defaults to `gpt-4o-mini-tts`. */
   speechModel?: string;
@@ -37,7 +37,7 @@ interface PreparedAudio {
   mimeType?: string;
 }
 
-const DEFAULT_TRANSCRIPTION_MODEL = 'gpt-4o-transcribe';
+const DEFAULT_TRANSCRIPTION_MODEL = 'gpt-transcribe';
 const DEFAULT_SPEECH_MODEL = 'gpt-4o-mini-tts';
 const DEFAULT_VOICE = 'alloy';
 

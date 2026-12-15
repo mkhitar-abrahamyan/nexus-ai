@@ -25,7 +25,7 @@ const ai = new NexusAI({
   lifecycle: { residency: policy },
 });
 // Routed to openai, sent to openai-eu: acme's request never leaves the EU.
-await ai.complete({ model: 'gpt-5', tenantId: 'acme', messages: [{ role: 'user', content: 'Hello' }] });
+await ai.complete({ model: 'gpt-6.2-sol', tenantId: 'acme', messages: [{ role: 'user', content: 'Hello' }] });
 ```
 
 ## Residency
@@ -95,7 +95,7 @@ const ai = new NexusAI({
 });
 
 // Sent with acme's own key, read from the secret `acme/openai`.
-await ai.complete({ model: 'gpt-5', tenantId: 'acme', messages: [{ role: 'user', content: 'Hello' }] });
+await ai.complete({ model: 'gpt-6.2-sol', tenantId: 'acme', messages: [{ role: 'user', content: 'Hello' }] });
 ```
 
 ## Agent servers across regions

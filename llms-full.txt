@@ -361,8 +361,8 @@ Shipped so far:
 - 3.0 the three defaults 2.21 previewed, on: tracing written as it runs, the Redis dispatch index, and
   `hash-v2` for a new deployment, with `useDefaults('2.x')` for an application that upgrades first;
   and the studio's sign-in, stable, proven against a real OpenID Connect provider on every build;
-- 3.1 the model registry, current as of 2026-11-20: Claude Fable 5.2 and Haiku 5.5, GPT-6.2 Astra
-  and Sol and GPT-6.1 Terra, Gemini 4, and Mistral Large 4, with shut-down models removed.
+- 3.1.1 the model registry, current as of 2026-12-15: GPT-6.3 Astra, Gemini Omni 1.2, OpenAI
+  `gpt-transcribe`, and current provider pricing, with shut-down models removed.
 
 Upgrading from 2.x: 3.0 turns on three defaults 2.x kept opt-in, and `useDefaults('2.x')` keeps them
 off until you are ready; from 1.x, `npx nexus migrate src --write` moves your imports.
@@ -3256,7 +3256,7 @@ context plus the request about to go out, and returns the model to use. For exam
 for the first steps and a stronger one once the task proves hard:
 
 ```ts
-dynamicModel(({ state }) => (state.iterations >= 4 ? 'gpt-5' : 'gpt-5-mini'))
+dynamicModel(({ state }) => (state.iterations >= 4 ? 'gpt-6.2-sol' : 'gpt-6.1-terra'))
 ```
 
 **Tool selection.** An agent with 150 tools otherwise sends 150 schemas on every call. Those tokens
@@ -3969,7 +3969,7 @@ is given, and declares it to the server at the handshake:
 
 ```ts
 const client = new McpClient(createHttpTransport({ url }), {
-  sampling: samplingFrom(ai, { model: 'gpt-5-mini', maxTokens: 1_000, approve: (request) => confirm(request) }),
+  sampling: samplingFrom(ai, { model: 'gpt-6.1-terra', maxTokens: 1_000, approve: (request) => confirm(request) }),
   roots: () => [{ uri: 'file:///work/acme', name: 'acme' }],
 });
 ```
@@ -5955,7 +5955,7 @@ const evaluators = [
   // Read from the media: a PNG or WebP, at least 1,024 pixels wide, at 16:9.
   mediaChecks({ mimeTypes: ['image/png', 'image/webp'], width: { min: 1024 }, aspectRatio: { ratio: 16 / 9 } }),
   // Shown to a vision model, beside the rubric and the brief.
-  mediaJudge({ client: ai, model: 'gpt-5', rubric: 'On brand, sharp, and legible at a glance.', key: 'banner' }),
+  mediaJudge({ client: ai, model: 'gpt-6.2-sol', rubric: 'On brand, sharp, and legible at a glance.', key: 'banner' }),
 ];
 ```
 
@@ -6052,11 +6052,11 @@ const experiment = await evaluate(
   async (inputs, { example }) => {
     const tools = emulatedTools([lookupOrder, refund], {
       client: ai,
-      model: 'gpt-5-mini',
+      model: 'gpt-6.1-terra',
       scenario: example.metadata?.scenario as string, // "Order 1042 was delivered and cost $59."
       store,
     });
-    return createAgent({ client: ai, model: 'gpt-5', tools }).invoke(agentInput(inputs.request));
+    return createAgent({ client: ai, model: 'gpt-6.2-sol', tools }).invoke(agentInput(inputs.request));
   },
   dataset,
   [answered, trajectory({ mode: 'exact' })],
@@ -6103,7 +6103,7 @@ showing the emulator what each returns:
 
 ```ts
 const shop = openApiTools(JSON.parse(await readFile('shop.openapi.json', 'utf8')));
-const tools = emulatedTools(shop.tools, { client: ai, model: 'gpt-5-mini', results: shop.results, world });
+const tools = emulatedTools(shop.tools, { client: ai, model: 'gpt-6.1-terra', results: shop.results, world });
 ```
 
 The tools have the service's names, parameters, and descriptions, so the agent is evaluated against
@@ -10296,9 +10296,9 @@ input travels with a durable generation, so a worker that takes it over sends th
 
 | Provider | Extends | Edits | Continues its own job |
 | --- | --- | --- | --- |
-| Gemini Omni Flash, on the Gemini API | 3 to 10 seconds, a video of up to 10 seconds | Yes | By the interaction's id, nothing uploaded |
+| Gemini Omni Flash, on the Gemini API | 3 to 10 seconds added, a video of up to 10 seconds | Yes | By the interaction's id, nothing uploaded |
 | Veo 3.1 on Vertex AI | 7 seconds, a video in Cloud Storage, up to 37 seconds in all | No | When `storageUri` keeps its videos in Cloud Storage |
-| Runway's `gemini_omni_flash_1.1` | 3 to 10 seconds | Yes | By its task's signed URL |
+| Runway's `gemini_omni_flash_1.2` and `gemini_omni_flash_1.1` | 3 to 10 seconds | Yes | By its task's signed URL |
 | Runway's `gemini_omni_flash` and `aleph2` | No | Yes, and `aleph2` only edits | By its task's signed URL |
 
 ### Reference videos
@@ -10312,7 +10312,7 @@ sent.
 | Model | Reference videos |
 | --- | --- |
 | Gemini Omni Flash, on the Gemini API and Vertex AI | Up to three, of three seconds each; not with a `video` to extend or edit |
-| Runway's `gemini_omni_flash_1.1` | Up to three, of three seconds each |
+| Runway's `gemini_omni_flash_1.2` and `gemini_omni_flash_1.1` | Up to three, of three seconds each |
 | Runway's Seedance 2 models and `hailuo3` | Up to 15 seconds together, beside up to nine reference images |
 | Runway's `wan3` and `wan3_prime` | Up to 15 seconds together, beside up to ten reference images, with or without a first frame |
 
@@ -10386,16 +10386,16 @@ rate without sound. A model without a price is left unpriced, never recorded as 
 ## Providers
 
 `GoogleVideoProvider` serves Google's video models. With an `apiKey` it uses the Gemini API, whose
-model is Gemini Omni Flash, `gemini-omni-1.1-flash`, since the Veo 3.1 previews shut down on
-2026-10-22. Omni runs on the Interactions API as a background interaction: its id is the ref, any
+model is Gemini Omni Flash, `gemini-omni-1.2-flash`, since the Veo 3.1 previews shut down on
+2026-10-22; Google routes `gemini-omni-1.1-flash` to it since 2026-12-10. Omni runs on the Interactions API as a background interaction: its id is the ref, any
 worker reads it, and its video comes back with it, inline or by a Files API URI read with the key.
-Omni makes 3 to 10 seconds at 360p to 4k, in `16:9` or `9:16`, with sound, from a prompt, a first
-frame, or reference images, and extends and edits videos. `cancel()` and `remove()` cancel and
+Omni makes 3 to 15 seconds at 360p to 4k, in `16:9` or `9:16`, with sound, from a prompt, a first
+frame, or reference images, and extends videos by 3 to 10 seconds and edits them. `cancel()` and `remove()` cancel and
 delete the interaction, which the free tier keeps a day.
 
 With an `accessToken`, a string or a function that returns a fresh one, and a Vertex AI `baseUrl`, it
 serves Veo 3.1 on Vertex: `veo-3.1-generate-001`, Fast, and Lite, in preview. It serves Gemini Omni
-Flash there too, as `gemini-omni-1.1-flash-preview`, on the same Interactions API at Vertex AI's
+Flash there too, as `gemini-omni-1.2-flash`, on the same Interactions API at Vertex AI's
 global location, the only one that serves it, for the project `baseUrl` names;
 `interactionsBaseUrl` names another. A job is a long-running
 operation, polled with `fetchPredictOperation`, and each video is read from Cloud Storage, under
@@ -10988,7 +10988,7 @@ const ai = new NexusAI({
     providers: {
       openai: new OpenAIVoiceProvider({
         apiKey: process.env.OPENAI_API_KEY!,
-        transcriptionModel: 'gpt-4o-transcribe',
+        transcriptionModel: 'gpt-transcribe',
       }),
     },
   },
@@ -11201,7 +11201,7 @@ registered, or no provider supports the operation; it names the provider and car
 `VoiceCapabilityError` means the named provider lacks the operation.
 
 `OpenAIVoiceProvider`, from `nexus-ai-pro/voice/openai`, takes `OpenAIVoiceProviderConfig`: the API
-key, base URL, organization, `transcriptionModel` (`gpt-4o-transcribe` by default), `speechModel`
+key, base URL, organization, `transcriptionModel` (`gpt-transcribe` by default), `speechModel`
 (`gpt-4o-mini-tts`), `defaultVoice` (`alloy`), extra headers, and a `fetch`.
 
 `GoogleVoiceProvider`, from `nexus-ai-pro/voice/google`, is Gemini, through `generateContent`. It takes
@@ -14152,7 +14152,7 @@ const rules = automationRules({
   ],
 });
 const worker = deployments.evaluationWorker('designer', {
-  evaluators: [mediaJudge({ client: ai, model: 'gpt-5', rubric: 'A wide, legible launch banner.', key: 'banner' })],
+  evaluators: [mediaJudge({ client: ai, model: 'gpt-6.2-sol', rubric: 'A wide, legible launch banner.', key: 'banner' })],
   operations,
   traces,
   onScored: rules.observe,       // judged as the scores arrive
@@ -14688,7 +14688,7 @@ const ai = new NexusAI({
   lifecycle: { residency: policy },
 });
 // Routed to openai, sent to openai-eu: acme's request never leaves the EU.
-await ai.complete({ model: 'gpt-5', tenantId: 'acme', messages: [{ role: 'user', content: 'Hello' }] });
+await ai.complete({ model: 'gpt-6.2-sol', tenantId: 'acme', messages: [{ role: 'user', content: 'Hello' }] });
 ```
 
 ## Residency
@@ -14758,7 +14758,7 @@ const ai = new NexusAI({
 });
 
 // Sent with acme's own key, read from the secret `acme/openai`.
-await ai.complete({ model: 'gpt-5', tenantId: 'acme', messages: [{ role: 'user', content: 'Hello' }] });
+await ai.complete({ model: 'gpt-6.2-sol', tenantId: 'acme', messages: [{ role: 'user', content: 'Hello' }] });
 ```
 
 ## Agent servers across regions
@@ -15396,69 +15396,69 @@ declarations, which carry every doc comment to your editor.
 
 | Import | Size | Share of root | Third-party install |
 | --- | --- | --- | --- |
-| `nexus-ai-pro` | 368 KB | 100% | none |
-| `nexus-ai-pro/config` | 361 KB | 98% | none |
-| `nexus-ai-pro/core` | 355 KB | 96% | none |
+| `nexus-ai-pro` | 367 KB | 100% | none |
+| `nexus-ai-pro/config` | 359 KB | 98% | none |
+| `nexus-ai-pro/core` | 353 KB | 96% | none |
 | `nexus-ai-pro/realtime` | 228 KB | 62% | none |
 | `nexus-ai-pro/deep-agent` | 213 KB | 58% | none |
 | `nexus-ai-pro/server/deployments` | 153 KB | 42% | none |
-| `nexus-ai-pro/realtime/openai-sip` | 149 KB | 40% | none |
+| `nexus-ai-pro/realtime/openai-sip` | 149 KB | 41% | none |
 | `nexus-ai-pro/server` | 126 KB | 34% | none |
-| `nexus-ai-pro/batch` | 120 KB | 33% | none |
+| `nexus-ai-pro/batch` | 118 KB | 32% | none |
 | `nexus-ai-pro/realtime/session` | 115 KB | 31% | none |
 | `nexus-ai-pro/agent` | 114 KB | 31% | none |
 | `nexus-ai-pro/protocols/a2a/grpc` | 111 KB | 30% | none |
 | `nexus-ai-pro/decisions` | 110 KB | 30% | none |
 | `nexus-ai-pro/protocols/a2a` | 96 KB | 26% | none |
-| `nexus-ai-pro/providers/groq` | 92 KB | 25% | none |
-| `nexus-ai-pro/providers/mistral` | 92 KB | 25% | none |
-| `nexus-ai-pro/providers/azure-openai` | 91 KB | 25% | none |
-| `nexus-ai-pro/providers/deepseek` | 91 KB | 25% | none |
-| `nexus-ai-pro/providers/llamacpp` | 91 KB | 25% | none |
-| `nexus-ai-pro/providers/lmstudio` | 91 KB | 25% | none |
-| `nexus-ai-pro/providers/openrouter` | 91 KB | 25% | none |
-| `nexus-ai-pro/providers/openai` | 90 KB | 24% | none |
-| `nexus-ai-pro/postgres` | 90 KB | 24% | none |
+| `nexus-ai-pro/providers/groq` | 91 KB | 25% | none |
+| `nexus-ai-pro/providers/mistral` | 91 KB | 25% | none |
+| `nexus-ai-pro/providers/azure-openai` | 90 KB | 25% | none |
+| `nexus-ai-pro/providers/openrouter` | 90 KB | 25% | none |
+| `nexus-ai-pro/postgres` | 90 KB | 25% | none |
+| `nexus-ai-pro/providers/deepseek` | 89 KB | 24% | none |
+| `nexus-ai-pro/providers/llamacpp` | 89 KB | 24% | none |
+| `nexus-ai-pro/providers/lmstudio` | 89 KB | 24% | none |
+| `nexus-ai-pro/providers/openai` | 89 KB | 24% | none |
 | `nexus-ai-pro/evaluate/online` | 89 KB | 24% | none |
 | `nexus-ai-pro/policy` | 85 KB | 23% | none |
-| `nexus-ai-pro/router` | 85 KB | 23% | none |
+| `nexus-ai-pro/router` | 84 KB | 23% | none |
 | `nexus-ai-pro/graph` | 82 KB | 22% | none |
-| `nexus-ai-pro/providers/anthropic` | 81 KB | 22% | none |
 | `nexus-ai-pro/images` | 81 KB | 22% | none |
-| `nexus-ai-pro/providers/google` | 76 KB | 21% | none |
+| `nexus-ai-pro/providers/anthropic` | 80 KB | 22% | none |
+| `nexus-ai-pro/providers/google` | 74 KB | 20% | none |
 | `nexus-ai-pro/decisions/typesafe` | 71 KB | 19% | none |
-| `nexus-ai-pro/providers/cohere` | 61 KB | 17% | none |
-| `nexus-ai-pro/providers/ollama` | 61 KB | 17% | none |
 | `nexus-ai-pro/embeddings/batch` | 61 KB | 17% | none |
+| `nexus-ai-pro/providers/cohere` | 60 KB | 16% | none |
 | `nexus-ai-pro/agent/sandbox/container` | 60 KB | 16% | none |
+| `nexus-ai-pro/providers/ollama` | 59 KB | 16% | none |
 | `nexus-ai-pro/security` | 59 KB | 16% | none |
 | `nexus-ai-pro/adapter-kit` | 59 KB | 16% | none |
 | `nexus-ai-pro/operations` | 58 KB | 16% | none |
 | `nexus-ai-pro/video` | 58 KB | 16% | none |
-| `nexus-ai-pro/models/data` | 56 KB | 15% | none |
 | `nexus-ai-pro/evaluate/media` | 54 KB | 15% | none |
-| `nexus-ai-pro/batch/openai` | 54 KB | 15% | none |
+| `nexus-ai-pro/models/data` | 54 KB | 15% | none |
 | `nexus-ai-pro/mcp` | 53 KB | 14% | none |
-| `nexus-ai-pro/batch/anthropic` | 53 KB | 14% | none |
+| `nexus-ai-pro/batch/openai` | 53 KB | 14% | none |
 | `nexus-ai-pro/evaluate` | 52 KB | 14% | none |
+| `nexus-ai-pro/batch/anthropic` | 51 KB | 14% | none |
 | `nexus-ai-pro/telephony` | 50 KB | 14% | none |
 | `nexus-ai-pro/realtime/gemini-live` | 49 KB | 13% | none |
 | `nexus-ai-pro/agent/sandbox` | 48 KB | 13% | none |
 | `nexus-ai-pro/ops` | 48 KB | 13% | none |
-| `nexus-ai-pro/batch/mock` | 48 KB | 13% | none |
+| `nexus-ai-pro/batch/mock` | 47 KB | 13% | none |
 | `nexus-ai-pro/realtime/openai-webrtc` | 46 KB | 13% | none |
 | `nexus-ai-pro/agent/openapi` | 44 KB | 12% | none |
-| `nexus-ai-pro/embeddings` | 43 KB | 12% | none |
 | `nexus-ai-pro/sqlite` | 43 KB | 12% | none |
 | `nexus-ai-pro/voice` | 42 KB | 11% | none |
-| `nexus-ai-pro/optimizer/cost` | 42 KB | 11% | none |
+| `nexus-ai-pro/embeddings` | 42 KB | 11% | none |
 | `nexus-ai-pro/tracing` | 40 KB | 11% | none |
+| `nexus-ai-pro/optimizer/cost` | 40 KB | 11% | none |
 | `nexus-ai-pro/context-hub` | 40 KB | 11% | none |
 | `nexus-ai-pro/server/auth` | 39 KB | 11% | none |
 | `nexus-ai-pro/agent/workspace` | 38 KB | 10% | none |
 | `nexus-ai-pro/tracing/otlp-grpc` | 38 KB | 10% | none |
 | `nexus-ai-pro/images/stores` | 38 KB | 10% | none |
-| `nexus-ai-pro/models` | 38 KB | 10% | none |
+| `nexus-ai-pro/models` | 37 KB | 10% | none |
 | `nexus-ai-pro/prompts/registry` | 36 KB | 10% | none |
 | `nexus-ai-pro/lifecycle` | 35 KB | 10% | none |
 | `nexus-ai-pro/mcp/registry` | 34 KB | 9% | none |
@@ -15501,12 +15501,12 @@ declarations, which carry every doc comment to your editor.
 | `nexus-ai-pro/rag/pipeline` | 17 KB | 5% | none |
 | `nexus-ai-pro/images/comfyui` | 16 KB | 4% | none |
 | `nexus-ai-pro/testing/record` | 16 KB | 4% | none |
+| `nexus-ai-pro/video/runway` | 16 KB | 4% | none |
 | `nexus-ai-pro/embeddings/batch/google` | 15 KB | 4% | none |
 | `nexus-ai-pro/sqlite/operations` | 15 KB | 4% | none |
 | `nexus-ai-pro/evaluate/automation` | 15 KB | 4% | none |
 | `nexus-ai-pro/grounding` | 15 KB | 4% | none |
 | `nexus-ai-pro/prompts/client` | 15 KB | 4% | none |
-| `nexus-ai-pro/video/runway` | 15 KB | 4% | none |
 | `nexus-ai-pro/rag/weaviate` | 15 KB | 4% | none |
 | `nexus-ai-pro/context` | 14 KB | 4% | none |
 | `nexus-ai-pro/images/google` | 14 KB | 4% | none |
@@ -15530,11 +15530,11 @@ declarations, which carry every doc comment to your editor.
 | `nexus-ai-pro/providers/base` | 11 KB | 3% | none |
 | `nexus-ai-pro/optimizer` | 11 KB | 3% | none |
 | `nexus-ai-pro/images/mock` | 11 KB | 3% | none |
-| `nexus-ai-pro/embeddings/models` | 11 KB | 3% | none |
 | `nexus-ai-pro/embeddings/cache` | 11 KB | 3% | none |
 | `nexus-ai-pro/sqlite/store` | 11 KB | 3% | none |
 | `nexus-ai-pro/rag/qdrant` | 11 KB | 3% | none |
 | `nexus-ai-pro/rag/chroma` | 11 KB | 3% | none |
+| `nexus-ai-pro/embeddings/models` | 10 KB | 3% | none |
 | `nexus-ai-pro/postgres/vectors` | 10 KB | 3% | none |
 | `nexus-ai-pro/postgres/migrations` | 10 KB | 3% | none |
 | `nexus-ai-pro/prompts` | 10 KB | 3% | none |

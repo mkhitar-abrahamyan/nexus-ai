@@ -93,9 +93,9 @@ input travels with a durable generation, so a worker that takes it over sends th
 
 | Provider | Extends | Edits | Continues its own job |
 | --- | --- | --- | --- |
-| Gemini Omni Flash, on the Gemini API | 3 to 10 seconds, a video of up to 10 seconds | Yes | By the interaction's id, nothing uploaded |
+| Gemini Omni Flash, on the Gemini API | 3 to 10 seconds added, a video of up to 10 seconds | Yes | By the interaction's id, nothing uploaded |
 | Veo 3.1 on Vertex AI | 7 seconds, a video in Cloud Storage, up to 37 seconds in all | No | When `storageUri` keeps its videos in Cloud Storage |
-| Runway's `gemini_omni_flash_1.1` | 3 to 10 seconds | Yes | By its task's signed URL |
+| Runway's `gemini_omni_flash_1.2` and `gemini_omni_flash_1.1` | 3 to 10 seconds | Yes | By its task's signed URL |
 | Runway's `gemini_omni_flash` and `aleph2` | No | Yes, and `aleph2` only edits | By its task's signed URL |
 
 ### Reference videos
@@ -109,7 +109,7 @@ sent.
 | Model | Reference videos |
 | --- | --- |
 | Gemini Omni Flash, on the Gemini API and Vertex AI | Up to three, of three seconds each; not with a `video` to extend or edit |
-| Runway's `gemini_omni_flash_1.1` | Up to three, of three seconds each |
+| Runway's `gemini_omni_flash_1.2` and `gemini_omni_flash_1.1` | Up to three, of three seconds each |
 | Runway's Seedance 2 models and `hailuo3` | Up to 15 seconds together, beside up to nine reference images |
 | Runway's `wan3` and `wan3_prime` | Up to 15 seconds together, beside up to ten reference images, with or without a first frame |
 
@@ -183,16 +183,16 @@ rate without sound. A model without a price is left unpriced, never recorded as 
 ## Providers
 
 `GoogleVideoProvider` serves Google's video models. With an `apiKey` it uses the Gemini API, whose
-model is Gemini Omni Flash, `gemini-omni-1.1-flash`, since the Veo 3.1 previews shut down on
-2026-10-22. Omni runs on the Interactions API as a background interaction: its id is the ref, any
+model is Gemini Omni Flash, `gemini-omni-1.2-flash`, since the Veo 3.1 previews shut down on
+2026-10-22; Google routes `gemini-omni-1.1-flash` to it since 2026-12-10. Omni runs on the Interactions API as a background interaction: its id is the ref, any
 worker reads it, and its video comes back with it, inline or by a Files API URI read with the key.
-Omni makes 3 to 10 seconds at 360p to 4k, in `16:9` or `9:16`, with sound, from a prompt, a first
-frame, or reference images, and extends and edits videos. `cancel()` and `remove()` cancel and
+Omni makes 3 to 15 seconds at 360p to 4k, in `16:9` or `9:16`, with sound, from a prompt, a first
+frame, or reference images, and extends videos by 3 to 10 seconds and edits them. `cancel()` and `remove()` cancel and
 delete the interaction, which the free tier keeps a day.
 
 With an `accessToken`, a string or a function that returns a fresh one, and a Vertex AI `baseUrl`, it
 serves Veo 3.1 on Vertex: `veo-3.1-generate-001`, Fast, and Lite, in preview. It serves Gemini Omni
-Flash there too, as `gemini-omni-1.1-flash-preview`, on the same Interactions API at Vertex AI's
+Flash there too, as `gemini-omni-1.2-flash`, on the same Interactions API at Vertex AI's
 global location, the only one that serves it, for the project `baseUrl` names;
 `interactionsBaseUrl` names another. A job is a long-running
 operation, polled with `fetchPredictOperation`, and each video is read from Cloud Storage, under
@@ -260,7 +260,7 @@ specific entry point that provides it.
 | `capabilitiesOf` | function | A model's capabilities: the provider's, with that model's differences laid over them. |
 | `priceVideo` | function | Prices `seconds` of video from `model`, or `undefined` when no price is known for it, so an unpriced model is never recorded as free. |
 | `runVideoConformance` | function | Checks a provider against the video contract: its capabilities are coherent, its ref survives JSON as it would a restart, a job settles and is read back through a ref parsed afresh, and the video streams as non-empty bytes of a video type. |
-| `VIDEO_PRICES` | constant | List prices on the Gemini API's paid tier, in dollars per second with sound, as published on 2026-10-20. |
+| `VIDEO_PRICES` | constant | List prices on the Gemini API's paid tier, in dollars per second with sound, as published on 2026-12-15. |
 | `VideoAsset` | interface | A made video: stored, or as bytes, with its length and where it came from. |
 | `VideoAudioSupport` | type | Whether a model makes sound: always, when asked, or never. |
 | `VideoCallContext` | interface | What every provider call receives. |

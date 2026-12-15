@@ -500,7 +500,7 @@ const evaluators = [
   // Read from the media: a PNG or WebP, at least 1,024 pixels wide, at 16:9.
   mediaChecks({ mimeTypes: ['image/png', 'image/webp'], width: { min: 1024 }, aspectRatio: { ratio: 16 / 9 } }),
   // Shown to a vision model, beside the rubric and the brief.
-  mediaJudge({ client: ai, model: 'gpt-5', rubric: 'On brand, sharp, and legible at a glance.', key: 'banner' }),
+  mediaJudge({ client: ai, model: 'gpt-6.2-sol', rubric: 'On brand, sharp, and legible at a glance.', key: 'banner' }),
 ];
 ```
 
@@ -597,11 +597,11 @@ const experiment = await evaluate(
   async (inputs, { example }) => {
     const tools = emulatedTools([lookupOrder, refund], {
       client: ai,
-      model: 'gpt-5-mini',
+      model: 'gpt-6.1-terra',
       scenario: example.metadata?.scenario as string, // "Order 1042 was delivered and cost $59."
       store,
     });
-    return createAgent({ client: ai, model: 'gpt-5', tools }).invoke(agentInput(inputs.request));
+    return createAgent({ client: ai, model: 'gpt-6.2-sol', tools }).invoke(agentInput(inputs.request));
   },
   dataset,
   [answered, trajectory({ mode: 'exact' })],
@@ -648,7 +648,7 @@ showing the emulator what each returns:
 
 ```ts
 const shop = openApiTools(JSON.parse(await readFile('shop.openapi.json', 'utf8')));
-const tools = emulatedTools(shop.tools, { client: ai, model: 'gpt-5-mini', results: shop.results, world });
+const tools = emulatedTools(shop.tools, { client: ai, model: 'gpt-6.1-terra', results: shop.results, world });
 ```
 
 The tools have the service's names, parameters, and descriptions, so the agent is evaluated against

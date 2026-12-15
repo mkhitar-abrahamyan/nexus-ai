@@ -153,7 +153,7 @@ test('a video longer than the model takes is refused before anything is sent, an
       prompt: 'Make it night',
       video: { mode: 'edit', input: { location: { kind: 'bytes', data: long }, mimeType: 'video/mp4' } },
     }),
-    /does not take a 12\.0-second video for "gemini-omni-1\.1-flash"; it takes at most 10 seconds/,
+    /does not take a 12\.0-second video for "gemini-omni-1\.2-flash"; it takes at most 10 seconds/,
   );
   assert.deepEqual(sent, [], 'nothing was uploaded');
   await manager.start({

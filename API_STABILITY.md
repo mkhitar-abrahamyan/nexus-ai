@@ -1,8 +1,10 @@
 # API Stability Policy
 
-This policy describes compatibility guarantees for `nexus-ai-pro`. The 3.x guarantees apply beginning
-with version 3.0.0, as the 2.x guarantees applied from 2.0.0 and the 1.x guarantees from 1.0.0. The sections for the 1.x stages below
-still describe each surface; where they say "the 1.x rules", read the rules of the current major line.
+This policy describes compatibility guarantees for `nexus-ai-pro`. The current line is 3.x: its
+guarantees apply from 3.0.0, as the 2.x guarantees applied from 2.0.0 and the 1.x guarantees from
+1.0.0. [Current status](#current-status-310) says where each surface stands today. The stage sections
+after it run newest first and record what each release added; an older one still describes its
+surface, and where it says "the 1.x rules" or "the 2.x rules", read the rules of the current major line.
 
 ## Release stages
 
@@ -57,7 +59,7 @@ graduation:
 
 | Requirement | Evidence |
 | --- | --- |
-| API stability | Covered by the 2.x compatibility rules, with no planned breaking change |
+| API stability | Covered by the current major line's compatibility rules, with no planned breaking change |
 | Conformance | Passes its contract suite on every supported backend |
 | Crash recovery | Crash-injection tests at each durable boundary, where it has one |
 | Concurrency | Race tests with several processes on the same records |
@@ -66,6 +68,29 @@ graduation:
 | Security | A written threat review, with its findings closed |
 | Upgrade | A migration test from the previous minor |
 | Soak | A long-running test with flat memory and no leaked handles |
+
+## Current status (3.1.1)
+
+Every public surface is stable except those listed here. An experimental surface still follows the
+compatibility rules: the label is about production readiness, and does not permit an incompatible
+minor or patch release. Each leaves the list by the checklist above. The scheduled live workflow
+already runs each remaining check; what it waits on is the repository's live credentials.
+[ROADMAP.md](./ROADMAP.md) plans each graduation.
+
+| Experimental surface | Graduates when |
+| --- | --- |
+| Images: `nexus-ai-pro/images` and its subpaths | Recorded live conformance passes on OpenAI, Google, and ComfyUI |
+| The Pinecone store: `nexus-ai-pro/rag/pinecone` | The vector store checks pass against Pinecone, not only a stand-in |
+| Realtime: `nexus-ai-pro/realtime` and its subpaths, Gemini Live and SIP calls among them | Gemini Live and SIP calls pass against the live services |
+| Video generation: `nexus-ai-pro/video` and its subpaths | Its conformance suite passes live against Gemini Omni Flash, Veo, and Runway |
+| Media understanding: `nexus-ai-pro/media` and its subpaths | Its conformance suite passes live against a vision model and the OCR service |
+| The Gemini embedding batch tier: `nexus-ai-pro/embeddings/batch/google` | A live run against Gemini is recorded |
+| Typed decisions: `nexus-ai-pro/decisions`, `/decisions/typesafe`, and `/decisions/mock` | The live workflow passes against TypeSafe AI's Jev and a model that reports log probabilities |
+| Gemini's voice: `nexus-ai-pro/voice/google` | A live run is recorded |
+| Conversation evaluation: `nexus-ai-pro/evaluate/threads` | No condition is set yet; its score keys are stable once it graduates |
+
+Nothing is deprecated in 3.1. 3.0 removed what 2.x deprecated, `OpenApiTools.skipped` and
+`GraphCheckpointV2`; see the [3.0 stage](#30-stage-300).
 
 ## 3.1 stage (3.1.0)
 
@@ -1119,8 +1144,8 @@ always passed through rather than refused.
 
 `ResponseMeta.usage` and `ResponseMeta.cost` are public normalized shapes. Reported token counts and
 prices originate with the provider or with bundled defaults and are not compatibility guarantees;
-`cost.basis` distinguishes the two. `ResponseMeta.estimatedCost` is deprecated in favor of
-`cost.amount` and will be removed in the next major release.
+`cost.basis` distinguishes the two. `ResponseMeta.estimatedCost`, deprecated in 1.x, was removed in
+2.0; read `cost.amount`.
 
 ## Telephony API stage
 
@@ -1136,7 +1161,8 @@ provider adapter may implement any subset; adding a new optional method is a min
 
 ## Realtime API stage
 
-The opt-in `nexus-ai-pro/realtime` family is public in the current development line. This includes the
+The opt-in `nexus-ai-pro/realtime` family is public, and experimental in production readiness until
+Gemini Live and SIP calls pass against the live services (see [Current status](#current-status-310)). This includes the
 explicit `realtime/session`, `realtime/tools`, `realtime/conversation`, `realtime/openai-webrtc`,
 `realtime/openai-websocket`, `realtime/openai-server`, and `realtime/mock` subpaths. Its exported symbols,
 normalized event names, configuration fields, and conversation/export shapes follow the same patch
@@ -1324,7 +1350,8 @@ across processes.
 `scripts/generate-model-registry.mjs` emits `src/models/generated.ts` from it.
 
 Neither is published, and neither is public API. They duplicate `KNOWN_MODELS` exactly, so shipping
-them would add roughly 310KB to every install for data nothing reads. Generation is a build-time
+them would add roughly 100 KB to every install for data nothing reads. An application that needs newer
+model data than its release carries supplies its own file through `nexus-ai-pro/models/data` (since 2.8). Generation is a build-time
 guarantee about how the registry is maintained, not a runtime surface: the resolver continues to read
 `KNOWN_MODELS`, and a test asserts the two match. Switching the resolver over is a later change, so
 that introducing generation cannot alter pricing behavior in the same release.
@@ -1424,8 +1451,9 @@ subpaths are public and follow the 1.x rules. None is exported from the root imp
   process-local and bounded, and drops the least recently written item past `maxItems`.
 - The MCP subpath implements a subset of the Model Context Protocol: initialize, tools, resources, and
   prompts, over stdio and HTTP. Protocol versions and server behaviour are upstream contracts outside
-  this policy. Server-initiated streaming, sampling, and roots are not implemented; new methods may be
-  added in a minor release.
+  this policy. Since 2.22 it also speaks streamable HTTP both ways, and implements sampling,
+  elicitation, roots, and resource subscriptions; see the 2.22 stage. New methods may be added in a
+  minor release.
 - `nexus-ai-pro/tracing` is public: `Tracer`, the `TraceStore` contract, `MemoryTraceStore`,
   `JsonlTraceStore`, `traceGraph()`, `traceModelClient()`, `compareTraces()`, and `AlertEvaluator`.
   The `Run`, `RunTree`, and `RunQuery` shapes are normalized; what a model puts in a run's inputs and
@@ -1465,19 +1493,21 @@ The `nexus-ai-pro/postgres` subpaths, `nexus-ai-pro/ops/circuit-store`, and
 - Each Postgres adapter implements the same contract as the corresponding in-memory store, and is
   tested against it. Ordering among rows that tie on a timestamp is not a guarantee.
 - `PostgresLikeClient` is the whole driver contract: `query(text, values)` resolving to `{ rows }`.
-- The schema is guaranteed additive for the 1.x line: a minor release may add a column or an index,
-  never drop or rename one, and `migrate()` stays idempotent. A change that needs a data migration
-  waits for 2.0.
+- The schema is guaranteed additive within a major line: a minor release may add a column or an
+  index, never drop or rename one, and `migrate()` stays idempotent. A change that needs a data
+  migration waits for a major release; neither 2.0 nor 3.0 needed one.
 - Unique idempotency keys in `PostgresOperationStore` are a guarantee, and `OperationDuplicateError`
   is the signal the runner relies on.
 - The `nexus` commands and flags listed by `nexus help` are public. Human-readable output is not a
   guarantee and may improve in any release; `--json` output follows the 1.x rules; exit codes are
   guaranteed — 0 for success, 1 for a failed check, 2 for a usage error.
-- The fixture file format and the default match key of `testing/record` are stable for the 1.x line,
-  so recordings made with one release keep replaying with the next. A change that would invalidate
-  recordings waits for 2.0.
+- The fixture file format and the default match key of `testing/record` are stable within a major
+  line, so recordings made with one release keep replaying with the next. A change that would
+  invalidate recordings waits for a major release.
 
 ## Prompt stages (1.17.0)
+
+Prompts were promoted to stable in 2.0; see the 2.0 stage.
 
 The `nexus-ai-pro/prompts` subpaths and `nexus-ai-pro/postgres/prompts` are experimental in
 production readiness, as the image family is: their exported types, functions, and classes follow the
@@ -1492,6 +1522,8 @@ patch release. None is exported from the root.
   output is for people and may improve in any release.
 
 ## Agent server stage (1.18.0)
+
+The agent server was promoted to stable in 2.0; see the 2.0 stage.
 
 The `nexus-ai-pro/server` subpaths are experimental in production readiness, as the image and prompt
 families are: their exported types, functions, and classes follow the 1.x semantic versioning rules,
@@ -1510,6 +1542,9 @@ from the root.
   single attempt.
 
 ## Studio stage (1.19.0)
+
+The studio and its accounts graduated in 2.5, and its sign-in in 3.0; see those stages for their
+evidence.
 
 `nexus-ai-pro-studio` is a separate package, experimental in production readiness. It is versioned
 with nexus-ai-pro and declares the core versions it works with as a peer dependency.
@@ -1539,13 +1574,15 @@ of the 1.x line.
 
 ## Deployment stage (1.24.0)
 
-Tenant limits and the worker queue graduated in 2.4; see the 2.4 stage for their evidence.
-Deployments remain experimental.
+Tenant limits and the worker queue graduated in 2.4, and deployments in 2.5; see those stages for
+their evidence.
 
 Deployments (`nexus-ai-pro/server/deployments`), tenant limits (`nexus-ai-pro/server/tenancy`), and the
 server's worker queue are experimental in production readiness. Their contracts follow the 1.x rules.
 
 - `bucket()` is stable across 1.x, so a thread keeps its place in a traffic split through an upgrade.
+  Since 2.5 a deployment records its bucket strategy, `fnv1a-v1` or `hash-v2`, and the position either
+  gives a key never changes; 3.0 uses `hash-v2` only for a deployment first recorded on it.
 - The stored `DeploymentRecord` and `ReplicaReport` shapes may gain fields but not lose them, so
   replicas on different minor releases share one store.
 - The metric names on `/metrics` and the fields of `/scaling` follow the 1.x rules; a minor release may
@@ -1556,8 +1593,8 @@ server's worker queue are experimental in production readiness. Their contracts 
 
 ## Team platform stage (1.23.0)
 
-The context hub and insights graduated in 2.4; see the 2.4 stage for their evidence. The studio's
-accounts remain experimental.
+The context hub and insights graduated in 2.4, and the studio's accounts in 2.5; see those stages
+for their evidence.
 
 The context hub (`nexus-ai-pro/context-hub`), insights (`nexus-ai-pro/insights`), and the studio's
 accounts are experimental in production readiness. Their contracts follow the 1.x rules.
@@ -1591,7 +1628,8 @@ stores, the retrievers (`nexus-ai-pro/rag/retrievers`), and the MCP registry
 
 ## Durable execution stage (1.21.0)
 
-The SQLite adapters graduated in 2.4; see the 2.4 stage for their evidence.
+Functional workflows were promoted to stable in 2.0, and the SQLite adapters graduated in 2.4; see
+those stages.
 
 Functional workflows (`nexus-ai-pro/graph/functional`) and the SQLite adapters (`nexus-ai-pro/sqlite`)
 are experimental in production readiness. Their contracts follow the 1.x rules.

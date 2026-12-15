@@ -190,7 +190,7 @@ export class GoogleEmbeddingProvider extends HttpEmbeddingProvider {
       name: 'google',
       defaultModel: options.model || 'gemini-embedding-001',
       capabilities: {
-        models: ['gemini-embedding-001', 'gemini-embedding-2', 'text-embedding-004'],
+        models: ['gemini-embedding-001', 'gemini-embedding-2'],
         maxBatchSize: 100,
         maxInputTokens: 8192,
         inputModalities: ['text', 'image', 'audio', 'video', 'document'],

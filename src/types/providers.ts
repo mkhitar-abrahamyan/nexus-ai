@@ -137,7 +137,7 @@ export interface AliasMetadata {
  * `models.registry` when exact numbers matter.
  */
 export const REGISTRY_PROVENANCE = {
-  verifiedAt: '2026-11-20',
+  verifiedAt: '2026-12-15',
   source: 'provider documentation',
 } as const;
 
@@ -432,6 +432,10 @@ const cohere = (
       notes || 'Cohere pricing is deployment/plan dependent; override costs in models.registry for exact estimates.',
   });
 
+/** Gemini 4 caching terms Google announced on 2026-12-11. */
+const GEMINI_4_CACHE_NOTE =
+  'From 2027-01-12, cache writes cost 1.25x input and cached content defaults to a 5-minute minimum TTL.';
+
 /**
  * The bundled model registry: capabilities and prices for every model the package knows by name.
  * Defaults, not financial truth; override entries through `models.registry`.
@@ -441,12 +445,21 @@ const cohere = (
  */
 export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
   // OpenAI - current GPT-6 family. Prompts over 272K input tokens cost 2x input and 1.5x output.
+  'gpt-6.3-astra': {
+    ...gpt5('gpt-6.3', 1050000, 8, 40, 100, 72, '2026-12-11', '2026-05-18'),
+    reasoning: { efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
+    costPer1kCachedInput: 0.0004,
+    costPer1kCacheWrite: 0.01,
+    endpoints: ['responses'],
+    notes:
+      'OpenAI flagship for the hardest reasoning and agentic work. Tool calling requires the Responses API, so it is sent through Responses. Rejects reasoning effort none.',
+  },
   'gpt-6.2-astra': {
     ...gpt5('gpt-6.2', 1050000, 8, 40, 100, 72, '2026-11-17', '2026-05-18'),
     reasoning: { efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
     costPer1kCachedInput: 0.0004,
     costPer1kCacheWrite: 0.01,
-    notes: 'OpenAI flagship for the hardest reasoning and agentic work. Rejects reasoning effort none.',
+    notes: 'Superseded by gpt-6.3-astra. Rejects reasoning effort none.',
   },
   'gpt-6.2-sol': {
     ...gpt5('gpt-6.2', 1050000, 2, 10, 99, 85, '2026-11-17', '2026-06-01'),
@@ -545,30 +558,8 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
     status: 'deprecated',
     notes: 'OpenAI shuts it down on 2027-04-01; migrate to gpt-6-sol.',
   },
-  'gpt-5': {
-    ...gpt5('gpt-5', 400000, 1.25, 10, 88, 80, '2025', '2024-09-30'),
-    status: 'deprecated',
-    notes: 'OpenAI shuts it down on 2026-12-11; migrate to gpt-6.1-sol.',
-  },
-  'gpt-5-pro': {
-    ...gpt5('gpt-5', 400000, 15, 120, 90, 50, '2025', '2024-09-30'),
-    structuredOutputs: false,
-    status: 'deprecated',
-    endpoints: ['responses'],
-    notes: 'OpenAI shuts it down on 2026-12-11; migrate to gpt-6.1-sol with pro reasoning in the Responses API.',
-  },
-  'gpt-5-mini': {
-    ...gpt5('gpt-5', 400000, 0.25, 2, 84, 94, '2025', '2024-05-31'),
-    status: 'deprecated',
-    notes: 'OpenAI shuts it down on 2026-12-11; migrate to gpt-6.1-terra.',
-  },
-  'gpt-5-nano': {
-    ...gpt5('gpt-5', 400000, 0.05, 0.4, 76, 99, '2025', '2024-05-31'),
-    status: 'deprecated',
-    notes: 'OpenAI shuts it down on 2026-12-11; migrate to gpt-6-luna.',
-  },
 
-  // OpenAI - GPT-4 and o-series, deployed until their announced shutdowns
+  // OpenAI - GPT-4, deployed until its announced shutdowns
   'gpt-4.1': model({
     provider: 'openai',
     family: 'gpt-4.1',
@@ -652,49 +643,6 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
     status: 'deprecated',
     endpoints: ['chat', 'responses'],
     notes: 'OpenAI shuts down its snapshots on 2027-01-14; migrate to gpt-6-luna.',
-  }),
-  o3: model({
-    provider: 'openai',
-    family: 'o-series',
-    inputModalities: ['text', 'image'],
-    outputModalities: ['text'],
-    streaming: true,
-    toolCalling: true,
-    structuredOutputs: true,
-    jsonMode: true,
-    reasoning: { efforts: ['low', 'medium', 'high'] },
-    maxContextTokens: 200000,
-    maxOutputTokens: 100000,
-    costPer1kInput: 0.002,
-    costPer1kOutput: 0.008,
-    costPer1kCachedInput: 0.0005,
-    qualityScore: 84,
-    speedScore: 66,
-    release: '2025',
-    status: 'deprecated',
-    endpoints: ['chat', 'responses'],
-    notes: 'OpenAI shuts it down on 2026-12-11; migrate to gpt-6.1-sol.',
-  }),
-  'o3-pro': model({
-    provider: 'openai',
-    family: 'o-series',
-    inputModalities: ['text', 'image'],
-    outputModalities: ['text'],
-    streaming: false,
-    toolCalling: true,
-    structuredOutputs: true,
-    jsonMode: true,
-    reasoning: { efforts: ['low', 'medium', 'high'] },
-    maxContextTokens: 200000,
-    maxOutputTokens: 100000,
-    costPer1kInput: 0.02,
-    costPer1kOutput: 0.08,
-    qualityScore: 86,
-    speedScore: 40,
-    release: '2025',
-    status: 'deprecated',
-    endpoints: ['responses'],
-    notes: 'OpenAI shuts it down on 2026-12-11; migrate to gpt-6.1-sol with pro reasoning in the Responses API.',
   }),
   'gpt-oss-120b': model({
     provider: 'openai',
@@ -836,31 +784,34 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
     '2025-08',
     ADAPTIVE_EFFORTS.noXhigh,
   ),
-  'claude-opus-4-5-20251101': claude('claude-opus-4.5', 5, 25, 92, 72, 64000, '2025-11-24', '2025-05'),
-  'claude-sonnet-4-5-20250929': {
-    ...claude('claude-sonnet-4.5', 3, 15, 90, 86, 64000, '2025-09-29', '2025-01'),
+  'claude-opus-4-5-20251101': {
+    ...claude('claude-opus-4.5', 5, 25, 92, 72, 64000, '2025-11-24', '2025-05'),
     status: 'deprecated',
-    notes: 'Anthropic retires it on 2026-11-30; migrate to claude-sonnet-5-5.',
+    notes: 'Anthropic retires it on 2027-01-22; migrate to claude-opus-5-5.',
   },
 
   // Google Gemini 4 - implicit caching only. Output defaults to 65,536 tokens; long decode reaches 1M.
   'gemini-4-carbon': {
     ...gemini('gemini-4', 1048576, 4, 20, 99, 70, '2026-11-10', undefined),
     costPer1kCachedInput: 0.0002,
-    notes: 'Introductory price of $2 input and $10 output per million tokens through 2026-11-30.',
+    notes: GEMINI_4_CACHE_NOTE,
   },
   'gemini-4-neon': {
     ...gemini('gemini-4', 1048576, 3, 15, 98, 80, '2026-11-18', undefined),
     costPer1kCachedInput: 0.00015,
+    notes: GEMINI_4_CACHE_NOTE,
   },
   'gemini-4-argon': {
     ...gemini('gemini-4', 1048576, 4, 20, 97, 82, '2026-10-13', undefined),
     costPer1kCachedInput: 0.0002,
-    notes: 'Introductory price of $2 input and $10 output per million tokens through 2026-11-30.',
+    status: 'deprecated',
+    notes:
+      'Google shut it down on 2026-12-15 and routes its requests to gemini-4-carbon, at that model’s rates; gemini-4-neon is the faster, cheaper alternative.',
   },
   'gemini-4-hydrogen': {
     ...gemini('gemini-4', 1048576, 1.5, 7.5, 96, 90, '2026-11-12', undefined),
     costPer1kCachedInput: 0.000075,
+    notes: GEMINI_4_CACHE_NOTE,
   },
 
   // Google Gemini 3 - the 3.6 and 3.8 Flash prices double on 2027-01-01.
@@ -920,14 +871,18 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
       'The output price is the image rate; text output costs less. Google deprecated it on 2026-10-06 with no shutdown date yet; gemini-nano-banana-2.1 succeeds it.',
   },
   'gemini-2.5-pro': {
-    ...gemini('gemini-2.5', 1048576, 1.25, 10, 86, 76, '2025-06', '2025-01'),
+    ...gemini('gemini-2.5', 1048576, 0.75, 3.75, 86, 76, '2025-06', '2025-01'),
+    costPer1kCachedInput: 0.000075,
     status: 'deprecated',
-    notes: 'Google routes its requests to gemini-3.8-flash, at that model’s rates, from 2026-12-01.',
+    notes:
+      'Since 2026-12-01 Google routes its requests to gemini-3.8-flash, billed at that model’s rates, which this entry uses.',
   },
   'gemini-2.5-flash': {
     ...gemini('gemini-2.5', 1048576, 0.3, 2.5, 80, 94, '2025', '2025-01'),
+    costPer1kCachedInput: 0.00003,
     status: 'deprecated',
-    notes: 'Google routes its requests to gemini-3.5-flash-lite, at that model’s rates, from 2026-12-01.',
+    notes:
+      'Since 2026-12-01 Google routes its requests to gemini-3.5-flash-lite, billed at that model’s rates, which this entry uses.',
   },
   'gemini-2.5-flash-lite': {
     ...gemini('gemini-2.5', 1048576, 0.1, 0.4, 72, 98, '2025', '2025-01'),
@@ -936,8 +891,14 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
   },
 
   // Groq hosted models
-  'groq/openai/gpt-oss-120b': openAiCompatible('groq', 'gpt-oss', ['text'], 131072, 65536, 0.15, 0.6, 86, 96, '2025'),
-  'groq/openai/gpt-oss-20b': openAiCompatible('groq', 'gpt-oss', ['text'], 131072, 65536, 0.075, 0.3, 78, 100, '2025'),
+  'groq/openai/gpt-oss-120b': {
+    ...openAiCompatible('groq', 'gpt-oss', ['text'], 131072, 65536, 0.33, 0.71, 86, 96, '2025'),
+    costPer1kCachedInput: 0.00017,
+  },
+  'groq/openai/gpt-oss-20b': {
+    ...openAiCompatible('groq', 'gpt-oss', ['text'], 131072, 65536, 0.17, 0.36, 78, 100, '2025'),
+    costPer1kCachedInput: 0.00009,
+  },
   'groq/qwen/qwen3.8-27b': {
     ...openAiCompatible('groq', 'qwen3.8', ['text'], 131072, 16384, 0.8, 4, 84, 90, '2026', 'preview'),
     reasoning: true,
@@ -1043,7 +1004,7 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
 
   // Mistral AI
   'mistral/mistral-large-4-0': {
-    ...openAiCompatible('mistral', 'mistral-large-4', ['text', 'image'], 1000000, 8192, 0.7, 2.1, 94, 80, '2026-11'),
+    ...openAiCompatible('mistral', 'mistral-large-4', ['text', 'image'], 1000000, 262144, 0.7, 2.1, 94, 80, '2026-11'),
     reasoning: { efforts: ['low', 'medium', 'high'] },
     costPer1kCachedInput: 0.00007,
     notes: 'Rejects reasoning effort none.',
@@ -1130,8 +1091,8 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
     84,
     86,
     '2025-08',
-    'stable',
-    'Code model for fill-in-the-middle and code generation.',
+    'deprecated',
+    'Code model for fill-in-the-middle and code generation. Mistral retires it on 2026-12-31 and names no replacement.',
   ),
   'mistral/mistral-moderation-2603': openAiCompatible(
     'mistral',
@@ -1160,9 +1121,9 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
       1.2,
       88,
       90,
-      '2026',
+      '2026-12-14',
       'stable',
-      'Thinks by default. Peak price; off-peak hours (outside 01:00-04:00 and 06:00-10:00 UTC on weekdays) cost half.',
+      'Served by DeepSeek-V4.1-Flash-1214 since 2026-12-14. Thinks by default. Peak price; off-peak hours (outside 01:00-04:00 and 06:00-10:00 UTC on weekdays) cost half.',
     ),
     reasoning: true,
     costPer1kCachedInput: 0.000006,
@@ -1240,7 +1201,7 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
 
 export const MODEL_ALIASES: Record<string, string> = {
   'gpt-5.6': 'gpt-5.6-sol',
-  'openai/best': 'gpt-6.2-astra',
+  'openai/best': 'gpt-6.3-astra',
   'openai/pro': 'gpt-5.5-pro',
   'openai/balanced': 'gpt-6.2-sol',
   'openai/fast': 'gpt-6-luna',
@@ -1271,6 +1232,7 @@ export const MODEL_ALIASES: Record<string, string> = {
   'deepseek/fast': 'deepseek/deepseek-flash',
   'deepseek/cheap': 'deepseek/deepseek-flash',
   'deepseek/deepseek-v4-flash': 'deepseek/deepseek-flash',
+  'deepseek/deepseek-v4-flash-vision-exp': 'deepseek/deepseek-flash',
   'cohere/best': 'cohere/command-a-plus-05-2026',
   'cohere/reasoning': 'cohere/command-a-reasoning-08-2025',
   'cohere/vision': 'cohere/command-a-vision-07-2025',
@@ -1294,8 +1256,6 @@ export const MODEL_ALIASES: Record<string, string> = {
   'claude-opus-4-5-latest': 'claude-opus-4-5-20251101',
   'claude-sonnet-4.6': 'claude-sonnet-4-6',
   'claude-sonnet-4-6-latest': 'claude-sonnet-4-6',
-  'claude-sonnet-4.5': 'claude-sonnet-4-5-20250929',
-  'claude-sonnet-4-5': 'claude-sonnet-4-5-20250929',
   'claude-haiku-4.5': 'claude-haiku-4-5-20251001',
   'claude-haiku-4-5': 'claude-haiku-4-5-20251001',
   'claude-haiku-4-5-latest': 'claude-haiku-4-5-20251001',

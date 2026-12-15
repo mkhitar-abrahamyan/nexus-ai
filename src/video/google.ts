@@ -18,15 +18,15 @@ import { VideoError } from './errors.js';
 
 const GEMINI_API_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 const STORAGE_BASE_URL = 'https://storage.googleapis.com/storage/v1';
-/** The Gemini API's video model since the Veo 3.1 previews shut down on 2026-10-22. */
-const OMNI_MODEL = 'gemini-omni-1.1-flash';
+/** The Gemini API's video model: Gemini Omni Flash 1.2, which Google routes 1.1 to since 2026-12-10. */
+const OMNI_MODEL = 'gemini-omni-1.2-flash';
 /** Veo on Vertex AI, as generally available: the standard, Fast, and Lite (in preview) models. */
 const VERTEX_MODELS = [
   'veo-3.1-generate-001',
   'veo-3.1-fast-generate-001',
   'veo-3.1-lite-generate-001',
-  // Gemini Omni Flash, in preview on Vertex AI, through the Interactions API at the global location.
-  'gemini-omni-1.1-flash-preview',
+  // Gemini Omni Flash, generally available on Vertex AI, through the Interactions API at the global location.
+  'gemini-omni-1.2-flash',
 ] as const;
 const VEO_31: VideoModelCapabilities = {
   inputs: ['image', 'last-frame', 'references'],
@@ -40,8 +40,9 @@ const VEO_31: VideoModelCapabilities = {
   supportsSeed: true,
   supportsNegativePrompt: true,
 };
-/** Omni makes 3 to 10 seconds, and adds as much when it extends. */
-const OMNI_LENGTHS = [3, 4, 5, 6, 7, 8, 9, 10];
+/** Omni 1.2 makes 3 to 15 seconds, and adds 3 to 10 when it extends. */
+const OMNI_LENGTHS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+const OMNI_EXTEND_LENGTHS = [3, 4, 5, 6, 7, 8, 9, 10];
 const OMNI: VideoModelCapabilities = {
   inputs: ['image', 'references', 'reference-videos', 'extend', 'edit'],
   // Up to three clips, each three seconds at most; their sound is ignored.
@@ -49,7 +50,7 @@ const OMNI: VideoModelCapabilities = {
   referenceVideoSeconds: { each: 3 },
   durations: OMNI_LENGTHS,
   defaultDurationSeconds: 8,
-  extendDurations: OMNI_LENGTHS,
+  extendDurations: OMNI_EXTEND_LENGTHS,
   aspectRatios: ['16:9', '9:16'],
   resolutions: ['360p', '720p', '1080p', '4k'],
   audio: 'always',
@@ -82,7 +83,7 @@ export interface GoogleVideoProviderConfig {
    */
   storageUri?: string;
   /**
-   * The model a request naming none uses. Defaults to `gemini-omni-1.1-flash` on the Gemini API and
+   * The model a request naming none uses. Defaults to `gemini-omni-1.2-flash` on the Gemini API and
    * `veo-3.1-generate-001` on Vertex AI.
    */
   defaultModel?: string;

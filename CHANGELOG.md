@@ -4,6 +4,41 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-15
+
+The model registry and provider defaults, current as of 2026-12-15: `gpt-6.3-astra`, Gemini Omni
+1.2, `gpt-transcribe`, and updated pricing, with shut-down models removed.
+
+### Changed
+
+- **The model registry is current as of 2026-12-15.** New: `gpt-6.3-astra` (released 2026-12-11; tool
+  calling needs the Responses API, so it is sent through Responses). Removed, because their providers shut
+  them down: `gpt-5`, `gpt-5-pro`, `gpt-5-mini`, `gpt-5-nano`, `o3`, and `o3-pro` (OpenAI, 2026-12-11),
+  and `claude-sonnet-4-5-20250929` with its `claude-sonnet-4.5` and `claude-sonnet-4-5` aliases
+  (Anthropic, 2026-11-30). Newly deprecated: `claude-opus-4-5-20251101` (retiring 2027-01-22),
+  `gemini-4-argon` (shut down 2026-12-15; Google routes it to `gemini-4-carbon`), and
+  `mistral/codestral-2508` (retiring 2026-12-31, no replacement named), which makes `mistral/coding`
+  a deprecated alias.
+- **Intent aliases follow:** `openai/best` is `gpt-6.3-astra`. New alias
+  `deepseek/deepseek-v4-flash-vision-exp` for `deepseek/deepseek-flash`, which DeepSeek-V4.1-Flash-1214
+  serves since 2026-12-14.
+- **Corrected prices:** `gemini-2.5-pro` and `gemini-2.5-flash` are billed at `gemini-3.8-flash` and
+  `gemini-3.5-flash-lite` rates since Google started routing them on 2026-12-01. The Gemini 4 introductory
+  price ended on 2026-11-30, and the Gemini 4 notes give the caching terms that start on 2027-01-12.
+- **`nexus migrate` suggests replacements** for the removed OpenAI and Claude Sonnet 4.5 names.
+- **Groq raised gpt-oss prices in December 2026:** `groq/openai/gpt-oss-120b` is $0.33 input and $0.71
+  output per million tokens, `groq/openai/gpt-oss-20b` $0.17 and $0.36, with cached-input rates added.
+  `mistral/mistral-large-4-0` writes up to 262,144 tokens, not 8,192.
+- **Embeddings:** `text-embedding-004` is removed, since Google shut it down on 2026-01-14, and
+  `createGeminiEmbeddingProvider` defaults to `gemini-embedding-001`.
+- **Video:** the Google provider defaults to `gemini-omni-1.2-flash` on the Gemini API and serves it on
+  Vertex AI in place of `gemini-omni-1.1-flash-preview`. Omni 1.2 makes 3 to 15 seconds and extends by 3
+  to 10. It is priced at $12 per million video tokens, so 720p costs $0.0695 a second, and 360p, 1080p,
+  and 4K are priced now too. `gemini-omni-1.1-flash`, which Google routes to 1.2, is priced the same.
+  Runway's `gemini_omni_flash_1.2` and `seedance2_5_flash` are added.
+- **Voice:** the OpenAI provider transcribes with `gpt-transcribe` by default, since OpenAI shuts down
+  `gpt-4o-transcribe` on 2027-02-26.
+
 ## [3.1.0] - 2026-11-20
 
 The model registry, current as of 2026-11-20: Claude Fable 5.2 and Haiku 5.5, GPT-6.2 Astra and Sol
@@ -3548,7 +3583,8 @@ shared policy vocabulary is in place for a future release that revisits this.
 - URL fetching rejects unsafe private-network targets and limits response reads.
 - CLI and audit findings no longer disclose detected secret values.
 
-[Unreleased]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.1.1...HEAD
+[3.1.1]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v2.22.0...v3.0.0
 [2.22.0]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v2.21.0...v2.22.0

@@ -67,7 +67,7 @@ is given, and declares it to the server at the handshake:
 
 ```ts
 const client = new McpClient(createHttpTransport({ url }), {
-  sampling: samplingFrom(ai, { model: 'gpt-5-mini', maxTokens: 1_000, approve: (request) => confirm(request) }),
+  sampling: samplingFrom(ai, { model: 'gpt-6.1-terra', maxTokens: 1_000, approve: (request) => confirm(request) }),
   roots: () => [{ uri: 'file:///work/acme', name: 'acme' }],
 });
 ```

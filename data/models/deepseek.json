@@ -21,10 +21,10 @@
       "costPer1kOutput": 0.0012,
       "qualityScore": 88,
       "speedScore": 90,
-      "release": "2026",
+      "release": "2026-12-14",
       "status": "stable",
       "endpoints": ["chat"],
-      "notes": "Thinks by default. Peak price; off-peak hours (outside 01:00-04:00 and 06:00-10:00 UTC on weekdays) cost half.",
+      "notes": "Served by DeepSeek-V4.1-Flash-1214 since 2026-12-14. Thinks by default. Peak price; off-peak hours (outside 01:00-04:00 and 06:00-10:00 UTC on weekdays) cost half.",
       "costPer1kCachedInput": 0.000006
     },
     "deepseek/deepseek-v4-pro": {

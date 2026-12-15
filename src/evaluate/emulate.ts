@@ -302,8 +302,8 @@ function onlyReads(definition: ToolDefinition, args: Record<string, unknown>, re
  * error, so the agent sees a failure as it would from the real tool.
  *
  * ```ts
- * const tools = emulatedTools([chargeCard, lookupOrder], { client: ai, model: 'gpt-5-mini', scenario, store });
- * const agent = createAgent({ client: ai, model: 'gpt-5', tools });
+ * const tools = emulatedTools([chargeCard, lookupOrder], { client: ai, model: 'gpt-6.1-terra', scenario, store });
+ * const agent = createAgent({ client: ai, model: 'gpt-6.2-sol', tools });
  * ```
  */
 export function emulatedTools(tools: readonly ToolDefinition[], options: EmulatedToolsOptions): ToolDefinition[] {

@@ -369,7 +369,7 @@ const rules = automationRules({
   ],
 });
 const worker = deployments.evaluationWorker('designer', {
-  evaluators: [mediaJudge({ client: ai, model: 'gpt-5', rubric: 'A wide, legible launch banner.', key: 'banner' })],
+  evaluators: [mediaJudge({ client: ai, model: 'gpt-6.2-sol', rubric: 'A wide, legible launch banner.', key: 'banner' })],
   operations,
   traces,
   onScored: rules.observe,       // judged as the scores arrive

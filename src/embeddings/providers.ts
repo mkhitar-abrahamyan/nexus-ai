@@ -37,7 +37,7 @@ export interface OpenAIEmbeddingOptions {
 export interface GeminiEmbeddingOptions {
   /** Gemini API key. */
   apiKey: string;
-  /** Embedding model. Defaults to `text-embedding-004`. */
+  /** Embedding model. Defaults to `gemini-embedding-001`; Google shut down `text-embedding-004` on 2026-01-14. */
   model?: string;
   /** API base URL. Defaults to `https://generativelanguage.googleapis.com/v1beta`. */
   baseUrl?: string;
@@ -84,7 +84,7 @@ export function createOpenAIEmbeddingProvider(options: OpenAIEmbeddingOptions): 
  */
 export function createGeminiEmbeddingProvider(options: GeminiEmbeddingOptions): EmbeddingProvider {
   return async (texts) => {
-    const model = options.model || 'text-embedding-004';
+    const model = options.model || 'gemini-embedding-001';
     const baseUrl = (options.baseUrl || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/$/, '');
     const response = await fetch(
       `${baseUrl}/models/${encodeURIComponent(model)}:batchEmbedContents?key=${encodeURIComponent(options.apiKey)}`,
