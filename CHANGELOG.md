@@ -4,6 +4,44 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-19
+
+CLI subscription providers (`nexus-ai-pro/providers/cli`), full Ollama tool/vision/reasoning parity,
+streaming tool calls across Anthropic and Google, JSON repair-then-escalate structured output, and
+per-attempt failover budgets and rate-limit routing.
+
+### Added
+
+- **CLI subscription providers (`nexus-ai-pro/providers/cli`):** opt-in Node-only subpath exporting
+  `ClaudeCodeCliProvider`, `CodexCliProvider`, and `GeminiCliProvider` (with injectable
+  `CliCommandRunner` for testing) so applications can route completions and fallbacks across local
+  subscription CLIs without touching the portable kernel.
+- **Per-attempt failover budgets and rate-limit fallback:** routing rules support `maxEstimatedCost`
+  checked per failover attempt (skipping over-budget paid fallbacks to cheaper candidates), and
+  `rateLimit` supports per-provider keys with `onExceeded: 'fallback'` to route around saturated
+  providers automatically.
+- **Structured-output repair and escalation:** `responseFormat` supports stripping reasoning
+  blocks (`<think>`) and markdown fences (`extractJsonText`), Zod v4 Draft 2020-12 `$schema`
+  normalization for AJV validation, bounded repair retries (`repairAttempts`), and automatic
+  escalation to fallback models (`escalateOnFailure`).
+- **Ollama provider parity:** tool calling, multimodal vision image attachments, `think: false` for
+  `reasoning.effort: 'none'`, `numCtx` (`options.num_ctx`), `keepAlive`, and live `/api/tags`
+  `healthCheck()`.
+
+### Changed
+
+- **Streaming tool calls:** `AnthropicProvider` and `GoogleProvider` emit `tool_call` stream chunks
+  (`input_json_delta` accumulation on Anthropic and `functionCall` parts on Google).
+- **Anthropic system prompts & OAuth auth:** `AnthropicProvider` concatenates multiple `system`
+  messages and supports `authToken` authentication.
+- **AutoRouter & Retry-After:** `AutoRouter` allows OpenAI Responses-only models when selected;
+  `createProviderHttpError` parses HTTP `Retry-After` headers into `retryAfterMs`.
+
+### Fixed
+
+- **`ProviderHealthMonitor.recordSuccess`:** preserves the new success count (`1`) after a stale
+  window reset instead of resetting it to `0`.
+
 ## [3.1.1] - 2026-12-15
 
 The model registry and provider defaults, current as of 2026-12-15: `gpt-6.3-astra`, Gemini Omni
@@ -3583,7 +3621,8 @@ shared policy vocabulary is in place for a future release that revisits this.
 - URL fetching rejects unsafe private-network targets and limits response reads.
 - CLI and audit findings no longer disclose detected secret values.
 
-[Unreleased]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.1.1...HEAD
+[Unreleased]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.1.1...v3.2.0
 [3.1.1]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v2.22.0...v3.0.0

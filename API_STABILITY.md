@@ -69,7 +69,7 @@ graduation:
 | Upgrade | A migration test from the previous minor |
 | Soak | A long-running test with flat memory and no leaked handles |
 
-## Current status (3.1.1)
+## Current status (3.2.0)
 
 Every public surface is stable except those listed here. An experimental surface still follows the
 compatibility rules: the label is about production readiness, and does not permit an incompatible
@@ -89,7 +89,7 @@ already runs each remaining check; what it waits on is the repository's live cre
 | Gemini's voice: `nexus-ai-pro/voice/google` | A live run is recorded |
 | Conversation evaluation: `nexus-ai-pro/evaluate/threads` | No condition is set yet; its score keys are stable once it graduates |
 
-Nothing is deprecated in 3.1. 3.0 removed what 2.x deprecated, `OpenApiTools.skipped` and
+Nothing is deprecated in 3.2. 3.0 removed what 2.x deprecated, `OpenApiTools.skipped` and
 `GraphCheckpointV2`; see the [3.0 stage](#30-stage-300).
 
 ## 3.1 stage (3.1.0)
