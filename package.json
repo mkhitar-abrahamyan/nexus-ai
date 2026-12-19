@@ -2284,6 +2284,9 @@
       "providers/base": [
         "dist-cjs/providers/base.d.ts"
       ],
+      "providers/cli": [
+        "dist-cjs/providers/cli.d.ts"
+      ],
       "providers/cohere": [
         "dist-cjs/providers/cohere.d.ts"
       ],

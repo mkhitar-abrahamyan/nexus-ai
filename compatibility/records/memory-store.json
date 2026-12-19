@@ -16,14 +16,14 @@
     "kind": "store",
     "version": 1
   },
-  "nexusVersion": "3.1.1",
-  "verifiedAt": "2026-12-15T17:07:52.925Z",
+  "nexusVersion": "3.2.0",
+  "verifiedAt": "2026-12-19T09:04:37.652Z",
   "runtime": "node 24.22.1 win32 x64",
   "compatible": true,
   "passed": true,
   "checks": [
     {
-      "name": "declares support for nexus-ai-pro 3.1.1",
+      "name": "declares support for nexus-ai-pro 3.2.0",
       "ok": true
     },
     {
@@ -63,12 +63,12 @@
     "put": {
       "calls": 5,
       "p50Ms": 0.01,
-      "p95Ms": 1.05
+      "p95Ms": 1.33
     },
     "get": {
       "calls": 5,
       "p50Ms": 0,
-      "p95Ms": 0.03
+      "p95Ms": 0.04
     },
     "delete": {
       "calls": 1,
@@ -77,14 +77,14 @@
     },
     "search": {
       "calls": 3,
-      "p50Ms": 0.06,
-      "p95Ms": 0.14
+      "p50Ms": 0.05,
+      "p95Ms": 0.12
     },
     "listNamespaces": {
       "calls": 1,
-      "p50Ms": 0.06,
-      "p95Ms": 0.06
+      "p50Ms": 0.04,
+      "p95Ms": 0.04
     }
   },
-  "digest": "e0d873d2ec87ea2c97381b169f52d731fa2bbc6a5b9f56301740ff563fcae04b"
+  "digest": "f4b2e8520d902201bd034b092d6a11fdc31f5f78a4943ca09ddc639bfae485f8"
 }

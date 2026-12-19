@@ -272,9 +272,36 @@ describe('nexus-ai-pro v3.2.0 upgrades', () => {
       providers: {},
       models: {
         registry: {
-          'free-local': { provider: 'local', costPer1kInput: 0, costPer1kOutput: 0 },
-          'expensive-model': { provider: 'expensive', costPer1kInput: 100, costPer1kOutput: 100 },
-          'cheap-model': { provider: 'cheap', costPer1kInput: 0.0001, costPer1kOutput: 0.0002 },
+          'free-local': {
+            provider: 'local',
+            inputModalities: ['text'],
+            outputModalities: ['text'],
+            streaming: true,
+            toolCalling: true,
+            maxContextTokens: 32000,
+            costPer1kInput: 0,
+            costPer1kOutput: 0,
+          },
+          'expensive-model': {
+            provider: 'expensive',
+            inputModalities: ['text'],
+            outputModalities: ['text'],
+            streaming: true,
+            toolCalling: true,
+            maxContextTokens: 128000,
+            costPer1kInput: 100,
+            costPer1kOutput: 100,
+          },
+          'cheap-model': {
+            provider: 'cheap',
+            inputModalities: ['text'],
+            outputModalities: ['text'],
+            streaming: true,
+            toolCalling: true,
+            maxContextTokens: 128000,
+            costPer1kInput: 0.0001,
+            costPer1kOutput: 0.0002,
+          },
         },
       },
       routing: {
@@ -415,6 +442,11 @@ describe('nexus-ai-pro v3.2.0 upgrades', () => {
           registry: {
             'gpt-5.3-codex': {
               provider: 'openai',
+              inputModalities: ['text'],
+              outputModalities: ['text'],
+              streaming: true,
+              toolCalling: true,
+              maxContextTokens: 128000,
               endpoints: ['responses'],
               costPer1kInput: 0.002,
               costPer1kOutput: 0.01,

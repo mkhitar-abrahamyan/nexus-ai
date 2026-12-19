@@ -1,6 +1,6 @@
 # Providers, routing, and the model registry
 
-<!-- covers: ./providers ./providers/anthropic ./providers/azure-openai ./providers/base ./providers/cohere ./providers/deepseek ./providers/errors ./providers/google ./providers/groq ./providers/llamacpp ./providers/lmstudio ./providers/mistral ./providers/ollama ./providers/openai ./providers/openrouter ./providers/type-guards ./models ./models/data ./router -->
+<!-- covers: ./providers ./providers/anthropic ./providers/azure-openai ./providers/base ./providers/cli ./providers/cohere ./providers/deepseek ./providers/errors ./providers/google ./providers/groq ./providers/llamacpp ./providers/lmstudio ./providers/mistral ./providers/ollama ./providers/openai ./providers/openrouter ./providers/type-guards ./models ./models/data ./router -->
 <!-- sources: src/router -->
 
 Twelve completion providers behind one contract, the routing that chooses between them, and the model
@@ -72,6 +72,16 @@ Each adapter has its own entry point, so an application that uses one provider l
 | `OllamaProvider` | `/providers/ollama` | Models on this machine or a local server; local, so privacy routing prefers it |
 | `LMStudioProvider` | `/providers/lmstudio` | LM Studio's local OpenAI-compatible server |
 | `LlamaCppProvider` | `/providers/llamacpp` | llama.cpp's local OpenAI-compatible server |
+| `ClaudeCodeCliProvider`, `CodexCliProvider`, `GeminiCliProvider` | `/providers/cli` | Node-only adapters for local subscription CLIs (`claude`, `codex`, `gemini`) registered via `registerProvider()` |
+
+### Subscription CLI providers
+
+`nexus-ai-pro/providers/cli` is a Node-only entry point (kept outside the portable kernel) providing
+`ClaudeCodeCliProvider`, `CodexCliProvider`, and `GeminiCliProvider`. Each adapter accepts a
+`CliProviderConfig` (custom `command`, `defaultModel`, `cwd`, `extraArgs`, `env`, `providerName`, or
+an injectable `CliCommandRunner` returning `CliCommandResult` for tests), passes prompts over `stdin`,
+classifies usage/quota limits as retryable `rate-limit` errors for automatic failover, and implements
+`healthCheck()` via `--version`.
 
 The client constructs them from `providers` configuration, and each adapter's module loads on that
 provider's first call. So configuring a provider you never call costs no import time. Construct one
@@ -410,6 +420,17 @@ specific entry point that provides it.
 | --- | --- | --- |
 | `BaseProvider` | class | Base class for chat providers: complete, stream, and a health check. |
 | `ProviderInfo` | interface | What a provider says about itself. |
+
+### `nexus-ai-pro/providers/cli`
+
+| Export | Kind | Summary |
+| --- | --- | --- |
+| `ClaudeCodeCliProvider` | class | Claude Code CLI provider (`claude -p --output-format json`), allowing Claude Pro/Max subscription plans to participate in NexusAI routing and failover. |
+| `CliCommandResult` | interface | Outcome of executing one subscription CLI command. |
+| `CliCommandRunner` | type | Injectable subprocess runner for deterministic unit testing without spawning real CLIs. |
+| `CliProviderConfig` | interface | Common configuration for local subscription CLI providers (Claude Code, Codex, Gemini CLI). |
+| `CodexCliProvider` | class | OpenAI Codex CLI provider (`codex exec --json`), allowing ChatGPT Plus/Pro Codex subscription plans to participate in NexusAI routing and failover. |
+| `GeminiCliProvider` | class | Google Gemini CLI provider (`gemini -p`), allowing Gemini CLI plans to participate in NexusAI routing and failover. |
 
 ### `nexus-ai-pro/providers/cohere`
 

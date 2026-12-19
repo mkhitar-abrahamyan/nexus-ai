@@ -54,6 +54,7 @@ const expectedSubpaths = [
   './providers/anthropic',
   './providers/azure-openai',
   './providers/base',
+  './providers/cli',
   './providers/cohere',
   './providers/deepseek',
   './providers/errors',
