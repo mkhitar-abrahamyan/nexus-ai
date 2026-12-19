@@ -30,7 +30,7 @@ jobs:
       - name: Use Node.js 24
         uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: '^24.24.0'
           check-latest: true
           cache: npm
 

@@ -20,7 +20,7 @@
     "prepublishOnly": "node scripts/build.mjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": "^22.24.0 || ^24.24.0 || >=26.15.1"
   },
   "peerDependencies": {
     "nexus-ai-pro": ">=3.0.0 <4"

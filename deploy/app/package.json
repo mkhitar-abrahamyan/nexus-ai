@@ -4,7 +4,7 @@
   "description": "A self-hosted agent server: one image that runs as an API, a worker, or both.",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "^22.24.0 || ^24.24.0 || >=26.15.1"
   },
   "scripts": {
     "start": "node server.mjs"

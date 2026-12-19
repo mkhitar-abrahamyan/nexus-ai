@@ -4,7 +4,7 @@
 #   docker run -p 8080:8080 agent-server
 #
 # The app is plain ESM, so there is no build step: the image installs the published packages and runs.
-FROM node:22-alpine
+FROM node:22.24.0-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 
