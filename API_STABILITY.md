@@ -69,7 +69,7 @@ graduation:
 | Upgrade | A migration test from the previous minor |
 | Soak | A long-running test with flat memory and no leaked handles |
 
-## Current status (3.2.0)
+## Current status (3.2.1)
 
 Every public surface is stable except those listed here. An experimental surface still follows the
 compatibility rules: the label is about production readiness, and does not permit an incompatible

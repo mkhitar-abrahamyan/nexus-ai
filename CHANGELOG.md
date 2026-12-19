@@ -4,6 +4,19 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [3.2.1] - 2026-12-19
+
+Node.js December 2026 security baseline across `nexus-ai-pro-studio`, the self-hosted deployment
+container, and CI workflows.
+
+### Security
+
+- **Patched Node.js LTS constraints (`nexus-ai-pro-studio` & `deploy/app`):** tightened
+  `engines.node` to `^22.24.0 || ^24.24.0 || >=26.15.1` to exclude EOL release lines and unpatched
+  Node.js versions affected by CVE-2026-143945 and the December 9, 2026 Node.js security releases.
+- **Pinned container & CI runtimes:** pinned `deploy/app/Dockerfile` to `node:22.24.0-alpine` and
+  updated GitHub Actions workflows to require `^22.24.0`, `^24.24.0`, and `^26.15.1`.
+
 ## [3.2.0] - 2026-12-19
 
 CLI subscription providers (`nexus-ai-pro/providers/cli`), full Ollama tool/vision/reasoning parity,
@@ -3621,7 +3634,8 @@ shared policy vocabulary is in place for a future release that revisits this.
 - URL fetching rejects unsafe private-network targets and limits response reads.
 - CLI and audit findings no longer disclose detected secret values.
 
-[Unreleased]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.2.1...HEAD
+[3.2.1]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.2.0...v3.2.1
 [3.2.0]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.1.1...v3.2.0
 [3.1.1]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.0.0...v3.1.0

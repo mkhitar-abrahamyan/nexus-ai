@@ -353,7 +353,10 @@ Shipped so far:
   `gpt-transcribe`, and current provider pricing, with shut-down models removed;
 - 3.2 CLI subscription providers (`nexus-ai-pro/providers/cli`), full Ollama tool/vision/reasoning
   parity, streaming tool calls across Anthropic and Google, structured-output repair-and-escalate,
-  and per-attempt failover budgets and rate-limit fallback.
+  and per-attempt failover budgets and rate-limit fallback;
+- 3.2.1 Node.js security baseline: pinned patched LTS versions (`^22.24.0`, `^24.24.0`, `^26.15.1`)
+  across CI workflows, `deploy/app/Dockerfile` (`node:22.24.0-alpine`), `deploy/app`, and
+  `nexus-ai-pro-studio` (mitigating CVE-2026-143945 and the December 2026 Node.js security releases).
 
 Upgrading from 2.x: 3.0 turns on three defaults 2.x kept opt-in, and `useDefaults('2.x')` keeps them
 off until you are ready; from 1.x, `npx nexus migrate src --write` moves your imports.
