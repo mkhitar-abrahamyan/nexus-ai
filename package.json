@@ -1,6 +1,6 @@
 {
   "name": "nexus-ai-pro",
-  "version": "3.1.1",
+  "version": "3.2.0",
   "description": "Typed AI framework for TypeScript: provider routing and failover, durable agent graphs and workflows, retrieval over any vector store, MCP, evals, guardrails, and cost control",
   "type": "module",
   "main": "dist-cjs/index.js",
@@ -98,6 +98,16 @@
       "require": {
         "types": "./dist-cjs/providers/base.d.ts",
         "default": "./dist-cjs/providers/base.js"
+      }
+    },
+    "./providers/cli": {
+      "import": {
+        "types": "./dist/providers/cli.d.ts",
+        "default": "./dist/providers/cli.js"
+      },
+      "require": {
+        "types": "./dist-cjs/providers/cli.d.ts",
+        "default": "./dist-cjs/providers/cli.js"
       }
     },
     "./providers/cohere": {

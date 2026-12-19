@@ -156,10 +156,11 @@ compatibility, such as Deno or Bun, or Workers with Node compatibility enabled, 
 
 <!-- runtimes:start -->
 
-Of 200 entry points, 161 run on any runtime. These need Node.js, or a runtime with Node compatibility, and what they need:
+Of 201 entry points, 161 run on any runtime. These need Node.js, or a runtime with Node compatibility, and what they need:
 
 | Entry point | Needs |
 | --- | --- |
+| `nexus-ai-pro/providers/cli` | `node:child_process`; the `process` global |
 | `nexus-ai-pro/voice/openai` | the `Buffer` global |
 | `nexus-ai-pro/images` | `node:fs`, `node:fs/promises`, `node:path`, `node:stream` |
 | `nexus-ai-pro/images/openai` | the `Buffer` global |

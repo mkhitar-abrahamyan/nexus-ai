@@ -280,8 +280,11 @@ export class OperationLifecycle implements OperationLifecycleLike {
   private async checkRateLimit(descriptor: OperationDescriptor): Promise<void> {
     const { rateLimiter, rateLimit } = this.runtime;
     if (!rateLimiter || !rateLimit?.enabled) return;
+    // Per-provider rate limiting runs once routing picks a concrete provider attempt.
+    if (rateLimit.key === 'provider' && !descriptor.provider) return;
     const bucket = {
       model: descriptor.model ?? `${descriptor.family}:${descriptor.operation}`,
+      provider: descriptor.provider,
       userId: descriptor.userId,
       tenantId: descriptor.tenantId,
     };

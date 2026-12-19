@@ -160,6 +160,8 @@ export function configuredProviders(providers: ProvidersConfig): Array<[string, 
         return new AnthropicProvider({
           apiKey: custom.apiKey || 'custom',
           baseUrl: custom.baseUrl,
+          defaultHeaders: custom.headers,
+          defaultQuery: custom.query,
           providerName: custom.name,
           modelPrefix: custom.modelPrefix || custom.name,
           isLocal: custom.isLocal,

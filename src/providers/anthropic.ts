@@ -396,8 +396,11 @@ export class AnthropicProvider extends BaseProvider {
     if (!this.client) {
       const { default: Anthropic } = await import('@anthropic-ai/sdk');
       this.client = new Anthropic({
-        apiKey: this.config.apiKey,
+        ...(this.config.apiKey !== undefined ? { apiKey: this.config.apiKey } : {}),
+        ...(this.config.authToken !== undefined ? { authToken: this.config.authToken } : {}),
         baseURL: this.config.baseUrl,
+        ...(this.config.defaultHeaders ? { defaultHeaders: this.config.defaultHeaders } : {}),
+        ...(this.config.defaultQuery ? { defaultQuery: this.config.defaultQuery } : {}),
         ...(this.config.fetch ? { fetch: this.config.fetch } : {}),
       } as ConstructorParameters<typeof Anthropic>[0]) as AnthropicClient;
     }
@@ -409,15 +412,16 @@ export class AnthropicProvider extends BaseProvider {
     plan?: CachePlan,
     references = false,
   ): { system?: string | AnthropicTextBlock[]; messages: AnthropicMessageParam[] } {
-    let system: string | AnthropicTextBlock[] | undefined;
+    const systemBlocks: AnthropicTextBlock[] = [];
+    let hasSystemCache = false;
     const formatted: AnthropicMessageParam[] = [];
 
     for (const msg of messages) {
       if (msg.role === 'system') {
         const text = this.textFromContent(msg.content);
         const control = plan?.marks.get(msg);
-        // A cached system prompt has to be sent as a block so the breakpoint has somewhere to sit.
-        system = control ? [{ type: 'text', text, cache_control: control }] : text;
+        if (control) hasSystemCache = true;
+        systemBlocks.push(control ? { type: 'text', text, cache_control: control } : { type: 'text', text });
         continue;
       }
 
@@ -487,6 +491,13 @@ export class AnthropicProvider extends BaseProvider {
 
       formatted.push({ role: msg.role === 'assistant' ? 'assistant' : 'user', content: parts });
     }
+
+    const system: string | AnthropicTextBlock[] | undefined =
+      systemBlocks.length === 0
+        ? undefined
+        : hasSystemCache
+          ? systemBlocks
+          : systemBlocks.map((block) => block.text).join('\n\n');
 
     return { system, messages: formatted };
   }
@@ -627,6 +638,7 @@ export class AnthropicProvider extends BaseProvider {
         // Anthropic splits usage across the opening and closing events: prompt and cache counts
         // arrive with `message_start`, and the output total is finalized on `message_delta`.
         let usage: UsageInput = {};
+        const pendingTools = new Map<number, { id: string; name: string; inputJson: string }>();
 
         for await (const event of stream) {
           if (event.type === 'message_start') {
@@ -634,13 +646,53 @@ export class AnthropicProvider extends BaseProvider {
             usage = anthropicUsage(getRecord(message, 'usage') as AnthropicUsage | undefined);
           }
 
+          if (event.type === 'content_block_start') {
+            const index = getNumber(event, 'index', -1);
+            const block = getRecord(event, 'content_block');
+            if (index >= 0 && block && getString(block, 'type') === 'tool_use') {
+              const initialInput = block.input;
+              const seeded =
+                initialInput && typeof initialInput === 'object' && Object.keys(initialInput).length > 0
+                  ? JSON.stringify(initialInput)
+                  : '';
+              pendingTools.set(index, {
+                id: getString(block, 'id') || generateRequestId(),
+                name: getString(block, 'name'),
+                inputJson: seeded,
+              });
+            }
+          }
+
           if (event.type === 'content_block_delta') {
+            const index = getNumber(event, 'index', -1);
             const delta = getRecord(event, 'delta');
             const deltaType = getString(delta, 'type');
             if (deltaType === 'text_delta') {
               yield { type: 'text', content: getString(delta, 'text') } satisfies StreamChunk;
             } else if (deltaType === 'thinking_delta') {
               yield { type: 'reasoning', content: getString(delta, 'thinking') } satisfies StreamChunk;
+            } else if (deltaType === 'input_json_delta') {
+              const active = pendingTools.get(index);
+              if (active) active.inputJson += getString(delta, 'partial_json');
+            }
+          }
+
+          if (event.type === 'content_block_stop') {
+            const index = getNumber(event, 'index', -1);
+            const active = pendingTools.get(index);
+            if (active) {
+              pendingTools.delete(index);
+              yield {
+                type: 'tool_call',
+                toolCall: {
+                  id: active.id,
+                  type: 'function',
+                  function: {
+                    name: active.name,
+                    arguments: active.inputJson || '{}',
+                  },
+                },
+              } satisfies StreamChunk;
             }
           }
 
@@ -744,10 +796,13 @@ export class AnthropicProvider extends BaseProvider {
     if (context?.idempotencyKey) options.idempotencyKey = context.idempotencyKey;
     // A credential resolved for this call's tenant replaces the configured key for this request.
     const credential = await context?.credential?.(this.info.name);
+    const hasBearer = Boolean(
+      credential?.headers && Object.keys(credential.headers).some((k) => k.toLowerCase() === 'authorization'),
+    );
     const headers = {
       ...context?.traceContext,
       ...credential?.headers,
-      ...(credential?.apiKey ? { 'x-api-key': credential.apiKey } : {}),
+      ...(credential?.apiKey && !hasBearer ? { 'x-api-key': credential.apiKey } : {}),
     };
     if (Object.keys(headers).length > 0) options.headers = headers;
     return options.signal || options.idempotencyKey || options.headers ? options : undefined;

@@ -27,6 +27,8 @@ export interface RouteDecision {
   fallbacks: RouteAttempt[];
   /** Limits for the first attempt, from `routing.fallback`. */
   primary?: Pick<RouteAttempt, 'timeoutMs' | 'rateLimit'>;
+  /** Optional per-request cost cap attached by a matching routing rule, in USD. */
+  maxEstimatedCost?: number;
 }
 
 /** What a routing strategy sees when it picks a provider. */

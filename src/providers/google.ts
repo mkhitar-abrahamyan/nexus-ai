@@ -188,6 +188,20 @@ export class GoogleProvider extends BaseProvider {
             // A chunk's log probabilities cover its text, so they go with its first text part.
             let logprobs = geminiLogprobs(parsed.candidates?.[0]?.logprobsResult);
             for (const part of parts) {
+              if (part.functionCall?.name) {
+                yield {
+                  type: 'tool_call',
+                  toolCall: {
+                    id: generateRequestId(),
+                    type: 'function',
+                    function: {
+                      name: part.functionCall.name,
+                      arguments: JSON.stringify(part.functionCall.args ?? {}),
+                    },
+                  },
+                } satisfies StreamChunk;
+                continue;
+              }
               if (typeof part.text !== 'string' || !part.text) continue;
               if (part.thought) {
                 yield { type: 'reasoning', content: part.text } satisfies StreamChunk;

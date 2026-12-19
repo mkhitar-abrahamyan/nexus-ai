@@ -14,7 +14,7 @@ import { AuditLogger } from '../ops/audit-logger.js';
 import { CircuitBreaker } from '../ops/circuit-breaker.js';
 import { ProviderHealthMonitor } from '../ops/health.js';
 import { MetricsCollector } from '../ops/metrics.js';
-import { RateLimiter } from '../ops/rate-limiter.js';
+import { NexusRateLimitError, RateLimiter } from '../ops/rate-limiter.js';
 import { assertWithinCostBudget, estimateCost } from '../optimizer/cost.js';
 import { TokenOptimizer } from '../optimizer/index.js';
 import { createPipelineContext, PipelineRunner } from '../pipeline/pipeline.js';
@@ -69,7 +69,7 @@ import { VoiceManager } from '../voice/manager.js';
 import type { VoiceSession } from '../voice/session.js';
 import type { SummarizeVerifyFormatOptions, WorkflowResult } from '../workflow/chains.js';
 import { OperationLifecycle } from './lifecycle.js';
-import { applyResponseFormat, withResponseFormat } from './response-format.js';
+import { applyResponseFormat, buildRepairRequest, ResponseFormatError, withResponseFormat } from './response-format.js';
 import { protectStreamOutput } from './secure-stream.js';
 import { buildUsage, costAmount, priceUsage } from './usage.js';
 
@@ -244,8 +244,12 @@ export class NexusAI {
       // Capabilities can only be checked once routing has chosen the concrete model. Negotiation is
       // synchronous and returns the same request object when there is nothing to change, so it is
       // run inline and only traced when it actually altered the request.
+      const preNegotiatedRequest =
+        decision.maxEstimatedCost !== undefined && context.request.maxEstimatedCost === undefined
+          ? { ...context.request, maxEstimatedCost: decision.maxEstimatedCost }
+          : context.request;
       const routedModel = resolveModel(decision.model, this.config);
-      context.request = { ...context.request, model: routedModel.model };
+      context.request = { ...preNegotiatedRequest, model: routedModel.model };
       ticket.descriptor.provider = decision.providerName;
       ticket.descriptor.model = routedModel.model;
       const negotiation = negotiateCompletionRequest(context.request, routedModel.capabilities, {
@@ -263,6 +267,7 @@ export class NexusAI {
       await this.applyBudgets(context, ticket);
 
       const responseFormat = context.request.responseFormat || this.config.responseFormat;
+      const originalResponseFormat = request.responseFormat || this.config.responseFormat;
       const cachePlan = this.isCacheEnabled() ? this.cachePlan(context.request, responseFormat) : undefined;
       let cacheOutcome: CacheOutcome | undefined;
       if (cachePlan && !cachePlan.read) {
@@ -311,12 +316,100 @@ export class NexusAI {
       context = await this.pipeline.runHook('beforeProvider', context);
 
       const response = await this.pipeline.trace(context, 'providerCall', () => {
-        return this.failover.complete(
-          context.request,
-          decision,
-          this.providers,
-          this.executionOptions(ticket.context, ticket),
+        const baseOptions = this.executionOptions(ticket.context, ticket);
+        const validationConfig = originalResponseFormat || responseFormat;
+        const needsRepairOrEscalation = Boolean(
+          validationConfig &&
+            validationConfig.type !== 'text' &&
+            ((validationConfig.repairAttempts ?? 0) > 0 || validationConfig.escalateOnFailure),
         );
+        return this.failover.complete(context.request, decision, this.providers, {
+          ...baseOptions,
+          prepareAttempt: async (attempt, attemptReq) => {
+            const isPrimary = attempt.providerName === decision.providerName && attempt.model === routedModel.model;
+            if (this.config.rateLimit?.enabled && this.config.rateLimit.key === 'provider') {
+              try {
+                await this.rateLimiter.checkAsync(
+                  {
+                    model: attempt.model,
+                    provider: attempt.providerName,
+                    userId: attemptReq.userId,
+                    tenantId: attemptReq.tenantId,
+                  },
+                  this.config.rateLimit,
+                );
+              } catch (error) {
+                if (error instanceof NexusRateLimitError && this.config.rateLimit.onExceeded === 'fallback') {
+                  return { skip: true as const, reason: error.message, error };
+                }
+                throw error;
+              }
+            }
+            if (isPrimary) return attemptReq;
+
+            const fallbackModel = resolveModel(attempt.model, this.config);
+            const renegotiated = negotiateCompletionRequest(
+              { ...preNegotiatedRequest, model: fallbackModel.model },
+              fallbackModel.capabilities,
+              {
+                policy: this.config.capabilities?.policy,
+                provider: fallbackModel.providerName || attempt.providerName,
+              },
+            ).value;
+
+            if (this.isCostBudgetEnabled(renegotiated)) {
+              const estimate = this.estimateRequestCost(renegotiated);
+              try {
+                this.enforceCostBudget(estimate, renegotiated);
+              } catch (error) {
+                return {
+                  skip: true as const,
+                  reason: error instanceof Error ? error.message : String(error),
+                  error,
+                };
+              }
+            }
+            ticket.descriptor.provider = attempt.providerName;
+            ticket.descriptor.model = fallbackModel.model;
+            if (this.config.lifecycle?.budget) {
+              const estimate = this.estimateRequestCost(renegotiated);
+              try {
+                await ticket.reserve(estimate.totalCost);
+              } catch (error) {
+                return {
+                  skip: true as const,
+                  reason: error instanceof Error ? error.message : String(error),
+                  error,
+                };
+              }
+            }
+            return renegotiated;
+          },
+          ...(needsRepairOrEscalation && validationConfig
+            ? {
+                validateResponse: async (res, _attempt, attemptReq, provider, callCtx) => {
+                  let current = res;
+                  let currentReq = attemptReq;
+                  const maxRepairs = Math.max(0, validationConfig.repairAttempts ?? 0);
+                  for (let repair = 0; ; repair += 1) {
+                    try {
+                      const validated = await applyResponseFormat(current, validationConfig);
+                      if (repair > 0) {
+                        validated.meta.guardrailsApplied.push(`response-format-repair-${repair}`);
+                      }
+                      return validated;
+                    } catch (err) {
+                      if (!(err instanceof ResponseFormatError) || repair >= maxRepairs) {
+                        throw err;
+                      }
+                      currentReq = buildRepairRequest(currentReq, current.content, err.message);
+                      current = await provider.complete(currentReq, callCtx);
+                    }
+                  }
+                },
+              }
+            : {}),
+        });
       });
       context.response = response;
       context = await this.pipeline.runHook('afterProvider', context);
@@ -358,8 +451,9 @@ export class NexusAI {
         if (!responseToFormat) {
           throw new Error('Output security did not produce a response.');
         }
+        const validationConfig = originalResponseFormat || responseFormat;
         const formattedResponse = await this.pipeline.trace(context, 'responseValidation', () => {
-          return applyResponseFormat(responseToFormat, responseFormat);
+          return applyResponseFormat(responseToFormat, validationConfig);
         });
         context.response = formattedResponse;
       }

@@ -10,6 +10,8 @@ import type { RateLimitStore } from './rate-limit-adapters.js';
 export interface RateLimitedRequest {
   /** Model requested, for per-model limits. */
   model?: string;
+  /** Provider chosen for this attempt, for per-provider limits. */
+  provider?: string;
   /** Caller, for per-user limits. */
   userId?: string;
   /** Tenant, for per-tenant limits. */
@@ -106,6 +108,7 @@ export class RateLimiter {
   private getKey(request: RateLimitedRequest, config: RateLimitConfig): string {
     // The two algorithms keep separate state, so switching a config never reads the other's.
     if (config.key === 'model') return `model:${request.model}`;
+    if (config.key === 'provider') return `provider:${request.provider || 'unknown'}`;
     if (config.key === 'tenantId') return `tenant:${request.tenantId || 'none'}`;
     if (config.key === 'global') return 'global';
     return `user:${request.userId || 'anonymous'}`;

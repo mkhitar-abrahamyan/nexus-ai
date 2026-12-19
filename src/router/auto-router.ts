@@ -414,7 +414,7 @@ export class AutoRouter {
   ): boolean {
     const caps = registry[model];
     if (!caps?.endpoints) return true;
-    if (providerName === 'openai') return caps.endpoints.includes('chat');
+    if (providerName === 'openai') return caps.endpoints.includes('chat') || caps.endpoints.includes('responses');
     if (providerName === 'anthropic') return caps.endpoints.includes('messages');
     if (providerName === 'google') return caps.endpoints.includes('generateContent');
     return true;

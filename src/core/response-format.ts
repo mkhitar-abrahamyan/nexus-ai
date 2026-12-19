@@ -5,9 +5,13 @@ import type { ResponseFormatConfig } from '../types/config.js';
 
 /** Raised when a response does not match the requested format and cannot be repaired. */
 export class ResponseFormatError extends Error {
-  constructor(message: string) {
+  /** Whether failing over to another model or retrying with repair guidance may succeed. */
+  readonly retryable: boolean;
+
+  constructor(message: string, options: { retryable?: boolean } = {}) {
     super(message);
     this.name = 'ResponseFormatError';
+    this.retryable = options.retryable ?? false;
   }
 }
 
@@ -28,9 +32,20 @@ let compiler: Promise<SchemaCompiler> | undefined;
 const compiledSchemas = new WeakMap<Record<string, unknown>, ValidateFunction>();
 
 /**
- * Checks a response against the requested format. A zod shape is checked through its own
- * `safeParse`, so it needs nothing installed beyond the zod that built it; a JSON Schema loads `ajv`
- * and `ajv-formats` on first use.
+ * Strips `<think>...</think>` blocks and markdown JSON fences so small local models that wrap valid
+ * JSON still parse cleanly.
+ */
+export function extractJsonText(content: string): string {
+  const withoutThink = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  const fenced = withoutThink.match(/^```(?:json)?\s*\r?\n([\s\S]*?)\r?\n```$/i);
+  if (fenced?.[1]) return fenced[1].trim();
+  return withoutThink;
+}
+
+/**
+ * Checks a response against the requested format. A zod schema or zod shape is checked through its
+ * own `safeParse`, so it needs nothing installed beyond the zod that built it; a JSON Schema loads
+ * `ajv` and `ajv-formats` on first use.
  */
 export async function applyResponseFormat(
   response: NexusResponse,
@@ -38,43 +53,105 @@ export async function applyResponseFormat(
 ): Promise<NexusResponse> {
   if (!config || config.type === 'text') return response;
 
+  const cleaned = extractJsonText(response.content);
   let parsed: unknown;
   try {
-    parsed = JSON.parse(response.content);
+    parsed = JSON.parse(cleaned);
   } catch {
-    throw new ResponseFormatError('Expected model output to be valid JSON');
+    throw new ResponseFormatError('Expected model output to be valid JSON', {
+      retryable: Boolean(config.escalateOnFailure),
+    });
   }
 
   if (config.type === 'json_schema' && config.schema) {
-    if (isZodShape(config.schema)) {
+    if (isSafeParser(config.schema)) {
+      const result = config.schema.safeParse(parsed);
+      if (!result.success) {
+        const issues = result.error?.issues ?? [{ message: result.error?.message ?? 'is invalid' }];
+        const details = issues.map((issue) => `${['$', ...(issue.path ?? [])].join('.')} ${issue.message}`).join('; ');
+        throw new ResponseFormatError(`Model output failed JSON schema validation: ${details}`, {
+          retryable: Boolean(config.escalateOnFailure),
+        });
+      }
+    } else if (isZodShape(config.schema)) {
       const problems = zodShapeProblems(config.schema as Record<string, unknown>, parsed);
       if (problems.length > 0) {
-        throw new ResponseFormatError(`Model output failed JSON schema validation: ${problems.join('; ')}`);
+        throw new ResponseFormatError(`Model output failed JSON schema validation: ${problems.join('; ')}`, {
+          retryable: Boolean(config.escalateOnFailure),
+        });
       }
     } else {
       const validate = await compileJsonSchema(config.schema);
       if (!validate(parsed)) {
         throw new ResponseFormatError(
           `Model output failed JSON schema validation: ${formatJsonSchemaErrors(validate.errors)}`,
+          { retryable: Boolean(config.escalateOnFailure) },
         );
       }
     }
   }
 
-  return response;
+  return cleaned === response.content ? response : { ...response, content: cleaned };
+}
+
+/**
+ * Builds a follow-up request appending the invalid output and validation error so the model can
+ * repair its JSON on the next attempt.
+ */
+export function buildRepairRequest(
+  request: CompletionRequest,
+  rawOutput: string,
+  validationError: string,
+): CompletionRequest {
+  return {
+    ...request,
+    messages: [
+      ...request.messages,
+      { role: 'assistant', content: rawOutput },
+      {
+        role: 'user',
+        content: [
+          `Your previous response failed JSON validation: ${validationError}`,
+          'Return ONLY the corrected valid JSON matching the schema, with no markdown fences or explanation.',
+        ].join('\n'),
+      },
+    ],
+  };
 }
 
 export function withResponseFormat(request: CompletionRequest, config?: ResponseFormatConfig): CompletionRequest {
   const responseFormat = request.responseFormat || config;
   if (!responseFormat || responseFormat.type === 'text') return request;
+  const wireSchema =
+    responseFormat.type === 'json_schema' && responseFormat.schema
+      ? toWireJsonSchema(responseFormat.schema)
+      : undefined;
   const requestResponseFormat: CompletionRequest['responseFormat'] = {
     type: responseFormat.type,
-    schema: responseFormat.schema,
+    ...(wireSchema
+      ? { schema: wireSchema }
+      : responseFormat.schema && !isSafeParser(responseFormat.schema) && !isZodShape(responseFormat.schema)
+        ? { schema: responseFormat.schema }
+        : {}),
+    ...(responseFormat.repairAttempts !== undefined ? { repairAttempts: responseFormat.repairAttempts } : {}),
+    ...(responseFormat.escalateOnFailure !== undefined ? { escalateOnFailure: responseFormat.escalateOnFailure } : {}),
   };
 
+  const schemaText = wireSchema
+    ? JSON.stringify(wireSchema)
+    : responseFormat.schema && !isSafeParser(responseFormat.schema) && !isZodShape(responseFormat.schema)
+      ? JSON.stringify(responseFormat.schema)
+      : responseFormat.schema && isZodShape(responseFormat.schema)
+        ? JSON.stringify({
+            type: 'object',
+            properties: Object.fromEntries(Object.keys(responseFormat.schema).map((k) => [k, {}])),
+            required: Object.keys(responseFormat.schema),
+          })
+        : undefined;
+
   const schemaInstruction =
-    responseFormat.type === 'json_schema' && responseFormat.schema
-      ? `The JSON must match this schema description: ${JSON.stringify(responseFormat.schema)}`
+    responseFormat.type === 'json_schema' && schemaText
+      ? `The JSON must match this schema description: ${schemaText}`
       : 'Use a stable object shape with explicit keys.';
 
   const systemMessage: Message = {
@@ -94,6 +171,23 @@ export function withResponseFormat(request: CompletionRequest, config?: Response
     responseFormat: requestResponseFormat,
     messages: [systemMessage, ...request.messages],
   };
+}
+
+function isSafeParser(schema: unknown): schema is SafeParser {
+  return Boolean(schema && typeof schema === 'object' && typeof (schema as SafeParser).safeParse === 'function');
+}
+
+function toWireJsonSchema(schema: Record<string, unknown>): Record<string, unknown> | undefined {
+  if (!isSafeParser(schema) && !isZodShape(schema)) return schema;
+  const maybeToJson = (schema as { toJSONSchema?: () => Record<string, unknown> }).toJSONSchema;
+  if (typeof maybeToJson === 'function') {
+    try {
+      return maybeToJson.call(schema);
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
 }
 
 function isZodShape(schema: Record<string, unknown>): boolean {
@@ -128,7 +222,12 @@ async function compileJsonSchema(schema: Record<string, unknown>): Promise<Valid
 
   const ajv = await loadCompiler();
   try {
-    const validate = ajv.compile(schema);
+    // Zod v4 `z.toJSONSchema()` emits Draft 2020-12 `$schema`, which default AJV Draft-07 rejects unless stripped.
+    const compilable =
+      typeof schema.$schema === 'string' && schema.$schema.includes('2020-12')
+        ? (({ $schema: _ignored, ...rest }) => rest)(schema)
+        : schema;
+    const validate = ajv.compile(compilable);
     compiledSchemas.set(schema, validate);
     return validate;
   } catch (error) {

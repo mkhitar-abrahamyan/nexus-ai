@@ -10,9 +10,13 @@ export class OpenRouterProvider extends OpenAIProvider {
   readonly info = { name: 'openrouter', isLocal: false };
 
   constructor(config: OpenRouterProviderConfig) {
+    const defaultHeaders: Record<string, string> = {};
+    if (config.siteUrl) defaultHeaders['HTTP-Referer'] = config.siteUrl;
+    if (config.appName) defaultHeaders['X-Title'] = config.appName;
     super({
       apiKey: config.apiKey,
       baseUrl: config.baseUrl || 'https://openrouter.ai/api/v1',
+      ...(Object.keys(defaultHeaders).length > 0 ? { defaultHeaders } : {}),
     });
   }
 

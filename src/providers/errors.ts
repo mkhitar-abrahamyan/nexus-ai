@@ -23,6 +23,8 @@ export interface NexusProviderErrorOptions {
   category?: NexusProviderErrorCategory;
   /** Whether retrying could succeed. Inferred from the category and status when omitted. */
   retryable?: boolean;
+  /** Suggested backoff from a `Retry-After` or rate-limit reset header, in milliseconds. */
+  retryAfterMs?: number;
   /** The underlying error. */
   cause?: unknown;
 }
@@ -41,6 +43,8 @@ export class NexusProviderError extends Error {
   readonly category: NexusProviderErrorCategory;
   /** Whether retrying could succeed. */
   readonly retryable: boolean;
+  /** Suggested retry delay from a provider header, in milliseconds. */
+  readonly retryAfterMs?: number;
   /** The underlying error. */
   override readonly cause?: unknown;
 
@@ -52,6 +56,7 @@ export class NexusProviderError extends Error {
     this.status = options.status;
     this.category = options.category || categorizeProviderError(options.cause, options.status);
     this.retryable = options.retryable ?? isRetryableProviderError(this.category, options.status);
+    this.retryAfterMs = options.retryAfterMs;
     this.cause = options.cause;
     Object.setPrototypeOf(this, new.target.prototype);
   }
@@ -67,10 +72,12 @@ export async function createProviderHttpError(
 ): Promise<NexusProviderError> {
   const body = await safeResponseText(response);
   const details = body ? ` ${body}` : '';
+  const retryAfterMs = parseRetryAfterMs(response.headers);
   return new NexusProviderError({
     provider,
     model,
     status: response.status,
+    ...(retryAfterMs !== undefined ? { retryAfterMs } : {}),
     message: `${provider} request failed: ${response.status}${details}`,
   });
 }
@@ -139,7 +146,16 @@ export function categorizeProviderError(error: unknown, status?: number): NexusP
       : '';
 
   if (message.includes('timed out') || message.includes('timeout') || code === 'etimedout') return 'timeout';
-  if (message.includes('429') || message.includes('rate limit')) return 'rate-limit';
+  if (
+    message.includes('429') ||
+    message.includes('rate limit') ||
+    message.includes('quota exceeded') ||
+    message.includes('usage limit') ||
+    message.includes('hit your limit') ||
+    message.includes('credits exhausted')
+  ) {
+    return 'rate-limit';
+  }
   if (message.includes('500') || message.includes('502') || message.includes('503') || message.includes('504'))
     return 'server-error';
   if (message.includes('invalid json') || message.includes('unexpected token')) return 'bad-response';
@@ -183,6 +199,21 @@ function extractStatus(error: unknown): number | undefined {
   const value =
     (error as { status?: unknown; statusCode?: unknown }).status ?? (error as { statusCode?: unknown }).statusCode;
   return typeof value === 'number' ? value : undefined;
+}
+
+function parseRetryAfterMs(headers: Headers): number | undefined {
+  const msHeader = headers.get('retry-after-ms');
+  if (msHeader) {
+    const ms = Number(msHeader);
+    if (Number.isFinite(ms) && ms >= 0) return ms;
+  }
+  const raw = headers.get('retry-after');
+  if (!raw) return undefined;
+  const seconds = Number(raw);
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.round(seconds * 1000);
+  const at = Date.parse(raw);
+  if (Number.isFinite(at)) return Math.max(0, at - Date.now());
+  return undefined;
 }
 
 async function safeResponseText(response: Response): Promise<string> {

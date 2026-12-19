@@ -77,9 +77,9 @@ export class ProviderHealthMonitor {
   recordSuccess(providerName: string, latencyMs: number): void {
     if (!this.config.enabled) return;
     const state = this.state(providerName);
+    if (this.isStale(state)) Object.assign(state, freshState());
     state.successes += 1;
     state.consecutiveFailures = 0;
-    if (this.isStale(state)) Object.assign(state, freshState());
     state.avgLatencyMs = state.avgLatencyMs ? state.avgLatencyMs * 0.7 + latencyMs * 0.3 : latencyMs;
     state.lastCheckedAt = this.nowDate().toISOString();
   }

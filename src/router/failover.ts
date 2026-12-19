@@ -51,6 +51,30 @@ export interface ExecutionOptions {
    * under way.
    */
   refreshCredential?: (providerName: string) => Promise<boolean>;
+  /**
+   * Optional per-attempt preparation run immediately before invoking each provider (primary and
+   * fallbacks): negotiates capabilities, checks per-provider rate limits, and verifies budgets for
+   * the concrete attempt model. Returning `{ skip: true, reason }` skips this attempt and continues
+   * to the next fallback.
+   */
+  prepareAttempt?: (
+    attempt: RouteAttempt,
+    request: CompletionRequest,
+  ) =>
+    | Promise<CompletionRequest | { skip: true; reason: string; error?: unknown }>
+    | CompletionRequest
+    | { skip: true; reason: string; error?: unknown };
+  /**
+   * Optional per-attempt post-validation hook (for example response-format checking with repair
+   * retries). Throwing an error marked `retryable: true` triggers failover to the next attempt.
+   */
+  validateResponse?: (
+    response: NexusResponse,
+    attempt: RouteAttempt,
+    request: CompletionRequest,
+    provider: BaseProvider,
+    callContext: ProviderCallContext,
+  ) => Promise<NexusResponse>;
   /** Removes resolved credentials from an attempt's error before anything records it. */
   scrub?: <E>(error: E) => E;
 }
@@ -87,6 +111,21 @@ export class FailoverExecutor {
           errors.push(`${attempt.providerName}/${attempt.model}: circuit open`);
           break;
         }
+        let attemptRequest: CompletionRequest = { ...request, model: attempt.model };
+        if (options.prepareAttempt) {
+          const prepared = await options.prepareAttempt(attempt, attemptRequest);
+          if ('skip' in prepared && prepared.skip) {
+            errors.push(`${attempt.providerName}/${attempt.model}: ${prepared.reason}`);
+            if (prepared.error) {
+              failures.push(failureOf(attempt, prepared.error));
+            }
+            if (attempts.length === 1 && prepared.error instanceof Error) {
+              throw prepared.error;
+            }
+            break;
+          }
+          attemptRequest = prepared as CompletionRequest;
+        }
         let context: AttemptContext | undefined;
         try {
           this.throwIfAborted(request.signal, attempt.providerName, attempt.model);
@@ -97,13 +136,14 @@ export class FailoverExecutor {
             attempt.model,
           );
           const started = Date.now();
+          const callCtx = callContextOf(options, context, attempt.providerName);
           const providerPromise = Promise.resolve(
-            provider.complete(
-              { ...request, model: attempt.model, signal: context.signal },
-              callContextOf(options, context, attempt.providerName),
-            ),
+            provider.complete({ ...attemptRequest, signal: context.signal }, callCtx),
           );
-          const response = await this.waitForCompletion(providerPromise, context, attempt.providerName, attempt.model);
+          let response = await this.waitForCompletion(providerPromise, context, attempt.providerName, attempt.model);
+          if (options.validateResponse) {
+            response = await options.validateResponse(response, attempt, attemptRequest, provider, callCtx);
+          }
           options.onAttemptSuccess?.(attempt.providerName, Date.now() - started);
           response.meta.routingDecision = {
             reason: decision.reason,
@@ -124,6 +164,14 @@ export class FailoverExecutor {
           if (await this.refreshAfterRefusal(error, attempt.providerName, refreshed, options)) {
             retryIndex -= 1;
             continue;
+          }
+          // Non-retryable validation errors should surface directly rather than hiding behind a failover aggregate.
+          if (
+            error instanceof Error &&
+            error.name === 'ResponseFormatError' &&
+            !(error as { retryable?: boolean }).retryable
+          ) {
+            throw error;
           }
           options.onAttemptFailure?.(attempt.providerName, error);
           if (error instanceof NexusProviderError && error.category === 'abort') {
@@ -212,6 +260,16 @@ export class FailoverExecutor {
           errors.push(`${attempt.providerName}/${attempt.model}: circuit open`);
           break;
         }
+        let attemptRequest: CompletionRequest = { ...request, model: attempt.model };
+        if (options.prepareAttempt) {
+          const prepared = await options.prepareAttempt(attempt, attemptRequest);
+          if ('skip' in prepared && prepared.skip) {
+            errors.push(`${attempt.providerName}/${attempt.model}: ${prepared.reason}`);
+            if (prepared.error) failures.push(failureOf(attempt, prepared.error));
+            break;
+          }
+          attemptRequest = prepared as CompletionRequest;
+        }
         const started = Date.now();
         let emitted = false;
         let completed = false;
@@ -232,7 +290,7 @@ export class FailoverExecutor {
             attempt.model,
           );
           providerStream = provider.stream(
-            { ...request, model: attempt.model, signal: context.signal },
+            { ...attemptRequest, signal: context.signal },
             callContextOf(options, context, attempt.providerName),
           );
           abortProviderStream = () => this.abortProviderStream(providerStream);
@@ -496,6 +554,7 @@ export class FailoverExecutor {
       baseDelayMs: request?.baseDelayMs ?? global?.baseDelayMs ?? 250,
       maxDelayMs: request?.maxDelayMs ?? global?.maxDelayMs ?? 2000,
       backoff: request?.backoff ?? global?.backoff ?? 'exponential',
+      jitter: request?.jitter ?? global?.jitter ?? false,
       retryOn: global?.retryOn || ['timeout', 'rate-limit', 'server-error', 'network'],
     };
   }
@@ -527,11 +586,19 @@ export class FailoverExecutor {
     error?: unknown,
     attempt?: RouteAttempt,
   ): number {
+    if (error instanceof NexusProviderError && error.retryAfterMs !== undefined) {
+      return Math.min(
+        error.retryAfterMs,
+        Math.max(retry.maxDelayMs, attempt?.rateLimit?.retryAfterMs ?? retry.maxDelayMs),
+      );
+    }
     if (attempt?.rateLimit && error !== undefined && this.categorizeError(error) === 'rate-limit') {
       return attempt.rateLimit.retryAfterMs;
     }
     const multiplier = retry.backoff === 'exponential' ? 2 ** retryIndex : 1;
-    return Math.min(retry.baseDelayMs * multiplier, retry.maxDelayMs);
+    const base = Math.min(retry.baseDelayMs * multiplier, retry.maxDelayMs);
+    if (!retry.jitter) return base;
+    return Math.round(base * (0.5 + Math.random() * 0.5));
   }
 
   private delay(ms: number, signal?: AbortSignal): Promise<void> {

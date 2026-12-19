@@ -1,4 +1,4 @@
-import type { RouterContext, RouteDecision } from './types.js';
+import type { RouterContext, RouteAttempt, RouteDecision } from './types.js';
 import { resolveModel } from '../models/registry.js';
 
 export class RulesRouter {
@@ -8,15 +8,29 @@ export class RulesRouter {
 
     for (const rule of rules) {
       if (rule.when === '*' || this.matches(rule.when, ctx)) {
-        const resolved = resolveModel(rule.use, ctx.config);
-        const providerName = resolved.providerName || rule.use.split('/')[0];
+        const candidates = [rule.use, ...(rule.fallbacks ?? [])];
+        const attempts: RouteAttempt[] = [];
+        const seen = new Set<string>();
 
-        if (ctx.providers.has(providerName)) {
+        for (const candidate of candidates) {
+          const resolved = resolveModel(candidate, ctx.config);
+          const providerName = resolved.providerName || candidate.split('/')[0] || '';
+          if (!ctx.providers.has(providerName)) continue;
+          if (ctx.openCircuits?.includes(providerName)) continue;
+          const key = `${providerName}\u0000${resolved.model}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          attempts.push({ providerName, model: resolved.model });
+        }
+
+        const [primary, ...fallbacks] = attempts;
+        if (primary) {
           return {
-            providerName,
-            model: resolved.model,
-            reason: `matched routing rule -> ${rule.use}${rule.use === resolved.model ? '' : ` resolved to ${resolved.model}`}`,
-            fallbacks: [],
+            providerName: primary.providerName,
+            model: primary.model,
+            reason: `matched routing rule -> ${rule.use}${rule.use === primary.model ? '' : ` resolved to ${primary.model}`}`,
+            fallbacks,
+            ...(rule.maxEstimatedCost !== undefined ? { maxEstimatedCost: rule.maxEstimatedCost } : {}),
           };
         }
       }
@@ -45,7 +59,7 @@ export class RulesRouter {
     if (key === 'userId') return ctx.request.userId;
     if (key === 'hasTools') return Boolean(ctx.request.tools?.length);
     if (key === 'messageCount') return ctx.request.messages.length;
-    if (key === 'containsPII') return false;
+    if (key === 'containsPII') return Boolean(ctx.request.metadata?.containsPII);
     if (key === 'taskType') return ctx.request.metadata?.taskType;
     return ctx.request.metadata?.[key];
   }

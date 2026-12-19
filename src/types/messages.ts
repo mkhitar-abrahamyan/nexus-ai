@@ -395,11 +395,14 @@ export interface CompletionRequest {
     baseDelayMs?: number;
     maxDelayMs?: number;
     backoff?: 'fixed' | 'exponential';
+    jitter?: boolean;
   };
   /** Requires JSON output, optionally matching a schema. */
   responseFormat?: {
     type: 'json' | 'json_schema';
     schema?: Record<string, unknown>;
+    repairAttempts?: number;
+    escalateOnFailure?: boolean;
   };
   /** Sequences that end generation. */
   stop?: string | string[];

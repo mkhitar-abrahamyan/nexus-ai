@@ -76,10 +76,16 @@ export interface OpenAIProviderConfig {
 
 /** Configuration for Anthropic, or an Anthropic-compatible endpoint through `baseUrl`. */
 export interface AnthropicProviderConfig {
-  /** API key. */
-  apiKey: string;
+  /** API key. Optional when `authToken` is supplied instead. */
+  apiKey?: string;
+  /** OAuth / Bearer token, sent in the `Authorization` header instead of `x-api-key`. */
+  authToken?: string;
   /** API base URL. */
   baseUrl?: string;
+  /** Headers added to every request. */
+  defaultHeaders?: Record<string, string>;
+  /** Query parameters added to every request. */
+  defaultQuery?: Record<string, string>;
   /**
    * Replaces the global `fetch` for every request: a platform's bound fetch on an edge runtime, a
    * proxy, or a stub in tests.
@@ -113,6 +119,14 @@ export interface GoogleProviderConfig {
 export interface OllamaProviderConfig {
   /** Server URL. Defaults to `http://localhost:11434`. */
   baseUrl?: string;
+  /** Context window size (`options.num_ctx`) sent on every request. */
+  numCtx?: number;
+  /** How long Ollama keeps the model loaded in memory (for example `'5m'` or `0`). */
+  keepAlive?: string | number;
+  /** Default thinking toggle passed to Ollama models that support `think` (such as `qwen3`). */
+  think?: boolean;
+  /** Replaces global `fetch` for health checks and tests. */
+  fetch?: typeof globalThis.fetch;
 }
 
 /** Configuration for Groq. */
@@ -309,8 +323,18 @@ export interface CacheNamespace {
 export interface ResponseFormatConfig {
   /** Plain text, JSON, or JSON that must match `schema`. */
   type: 'text' | 'json' | 'json_schema';
-  /** JSON Schema the response must match, for `json_schema`. */
+  /** JSON Schema or Zod schema/shape the response must match, for `json_schema`. */
   schema?: Record<string, unknown>;
+  /**
+   * Repair turns sent back to the same provider with validation issues before failing. Defaults to
+   * `0` (fail immediately).
+   */
+  repairAttempts?: number;
+  /**
+   * When true, a response that still fails format validation after repair attempts triggers failover
+   * to the next fallback model instead of failing immediately.
+   */
+  escalateOnFailure?: boolean;
 }
 
 /** Limits how many requests are allowed per window. */
@@ -322,10 +346,16 @@ export interface RateLimitConfig {
   /** Window length in milliseconds. */
   windowMs: number;
   /**
-   * What a budget is counted per: each user, each model, each tenant (the request's `tenantId`), or
-   * everything together. Per tenant, one tenant cannot spend another's share of a shared client.
+   * What a budget is counted per: each user, each model, each provider, each tenant (the request's
+   * `tenantId`), or everything together. Per tenant, one tenant cannot spend another's share of a
+   * shared client.
    */
-  key?: 'userId' | 'model' | 'tenantId' | 'global';
+  key?: 'userId' | 'model' | 'provider' | 'tenantId' | 'global';
+  /**
+   * What happens when a per-provider bucket is full during failover: `'throw'` (the default) fails
+   * the request, while `'fallback'` skips the saturated provider and tries the next fallback.
+   */
+  onExceeded?: 'throw' | 'fallback';
   /**
    * How calls are counted. `fixed-window` (the default) counts per window, so a burst at the end of
    * one window and another at the start of the next can pass twice the limit in a moment. `gcra` is
@@ -439,6 +469,8 @@ export interface RetryConfig {
   maxDelayMs?: number;
   /** Whether the delay doubles after each retry or stays fixed. */
   backoff?: 'fixed' | 'exponential';
+  /** Adds bounded random jitter to retry delays so concurrent callers do not retry in lockstep. */
+  jitter?: boolean;
   /** Error categories worth retrying. Authentication and bad requests never are. */
   retryOn?: Array<'timeout' | 'rate-limit' | 'server-error' | 'network' | 'unknown'>;
 }
@@ -469,6 +501,12 @@ export interface RoutingRule {
   when: Record<string, unknown> | '*';
   /** Model the matching request is sent to. */
   use: string;
+  /**
+   * Ordered fallback models tried when `use` fails, before global `routing.fallback.onError` models.
+   */
+  fallbacks?: string[];
+  /** Optional per-request cost ceiling in USD enforced for requests matching this rule. */
+  maxEstimatedCost?: number;
 }
 
 /**
