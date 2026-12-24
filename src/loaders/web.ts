@@ -187,7 +187,10 @@ export async function sitemapUrls(url: string | URL, options: SitemapOptions = {
         );
       }
     } else xml = new TextDecoder().decode(bytes);
-    const locations = [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map((match) => decodeXml(match[1]));
+    // Match up to the next `<` and trim in code so an unclosed `<loc>` cannot backtrack cubically.
+    const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/gi)]
+      .map((match) => decodeXml(match[1].trim()))
+      .filter(Boolean);
     if (/<sitemapindex\b/i.test(xml)) {
       for (const child of locations) await visit(child, depth + 1);
       return;
