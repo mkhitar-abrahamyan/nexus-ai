@@ -138,7 +138,7 @@ Findings, both fixed in 2.4:
   limit. Inflation now stops at 50 MB, the sitemap protocol's own maximum. Proof: 60 MB of gzip
   that inflates past it is refused.
 
-Findings, fixed in 1.25.2, 2.22.2, and 3.2.2 (CWE-1333):
+Findings, fixed in 1.25.3, 2.22.3, and 3.2.2 (CWE-1333):
 - **Regular expression backtracking (ReDoS) in the sitemap, Markdown, and HTML loaders.** Unclosed
   `<loc>` tags with whitespace in `sitemapUrls()`, `#` headings with long runs of whitespace in
   `parseMarkdown()`, unclosed `<meta>` tags in `htmlToText()`, and unclosed tags, comments, links,

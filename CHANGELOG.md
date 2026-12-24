@@ -4,7 +4,23 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
-## [2.22.2] - 2026-12-24
+## [2.22.3] - 2026-12-24
+
+Security backport for the 2.x line (published under the `release-2.x` npm dist-tag; supersedes the
+unpublished `2.22.1` and `2.22.2` tags).
+
+### Security
+
+- **Sitemap and Markdown heading ReDoS (`nexus-ai-pro/loaders/web`, `nexus-ai-pro/loaders/markdown`, CWE-1333):**
+  eliminated cubic-time backtracking in `sitemapUrls()` on unclosed `<loc>` elements with
+  whitespace and in `parseMarkdown()` on `#` headings with long runs of whitespace. Privately
+  reported by F1Security Team HLML (@HLMLSAMDO).
+- **HTML and Markdown plain-text ReDoS (`nexus-ai-pro/loaders/html`, `nexus-ai-pro/loaders/markdown`, CWE-1333):**
+  replaced cubic `<meta>` description expressions and quadratic comment, paired-tag, unclosed-tag,
+  blockquote, and link/image expressions in `htmlToText()` and `markdownToPlainText()` with
+  linear-time scans.
+
+## [2.22.2] - 2026-12-24 (unpublished)
 
 Security backport for the 2.x line (published under the `v2` npm dist-tag; supersedes the
 unpublished `2.22.1` tag after fixing a date-bound clock in `tests/budget-reservations.test.ts`).

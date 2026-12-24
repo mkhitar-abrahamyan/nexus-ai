@@ -45,7 +45,7 @@ jobs:
           NEXUS_REQUIRE_CONTAINER: '1'
 
       - name: Publish with provenance
-        run: npm publish --tag v2
+        run: npm publish --tag release-2.x --ignore-scripts
 
       # The studio is its own package with its own version. It is published when that version is not
       # on npm yet. Trusted publishing needs the package to exist, so its first version is published by
@@ -62,5 +62,5 @@ jobs:
           elif npm view "$name@$version" version > /dev/null 2>&1; then
             echo "$name@$version is already published; skipped."
           else
-            npm publish --tag v2
+            npm publish --tag release-2.x
           fi
