@@ -138,6 +138,16 @@ Findings, both fixed in 2.4:
   limit. Inflation now stops at 50 MB, the sitemap protocol's own maximum. Proof: 60 MB of gzip
   that inflates past it is refused.
 
+Findings, fixed in 1.25.1, 2.22.1, and 3.2.2 (CWE-1333):
+- **Regular expression backtracking (ReDoS) in the sitemap, Markdown, and HTML loaders.** Unclosed
+  `<loc>` tags with whitespace in `sitemapUrls()`, `#` headings with long runs of whitespace in
+  `parseMarkdown()`, unclosed `<meta>` tags in `htmlToText()`, and unclosed tags, comments, links,
+  or repeated newlines in `htmlToText()` and `markdownToPlainText()` could trigger cubic or
+  quadratic backtracking and block the Node.js event loop. All affected expressions were replaced
+  with linear-time scans. Proof: adversarial payloads of 5,000–50,000 repeated tokens across all
+  three loaders complete in linear time (`tests/loaders.test.ts`). Credited to F1Security Team HLML
+  (@HLMLSAMDO) for privately reporting the sitemap and Markdown heading vulnerabilities.
+
 ### Retrievers
 
 Trust boundary: queries come from users, and documents may hold text written to steer a model.

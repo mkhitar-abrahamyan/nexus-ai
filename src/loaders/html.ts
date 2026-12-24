@@ -25,9 +25,10 @@ export interface HtmlToTextOptions {
   baseUrl?: string | URL;
 }
 
-const DROPPED = /<(script|style|noscript|template|svg|iframe|canvas|head)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+const DROPPED_OPEN = /<(script|style|noscript|template|svg|iframe|canvas|head)\b[^<>]*>/gi;
+const HEADING_OPEN = /<(h[1-6])\b[^<>]*>/gi;
 const BLOCK =
-  /<\/?(p|div|section|article|main|header|footer|nav|aside|blockquote|pre|table|thead|tbody|tfoot|tr|ul|ol|dl|dt|dd|figure|figcaption|form|fieldset|address|hr)\b[^>]*>/gi;
+  /<\/?(p|div|section|article|main|header|footer|nav|aside|blockquote|pre|table|thead|tbody|tfoot|tr|ul|ol|dl|dt|dd|figure|figcaption|form|fieldset|address|hr)\b[^<>]*>/gi;
 const ENTITIES: Record<string, string> = {
   amp: '&',
   lt: '<',
@@ -61,21 +62,22 @@ const ENTITIES: Record<string, string> = {
  * whose content is in the HTML, not rendered by script.
  */
 export function htmlToText(html: string, options: HtmlToTextOptions = {}): HtmlText {
-  const title = /<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(html)?.[1];
-  const description =
-    /<meta\b[^>]*name\s*=\s*["']description["'][^>]*content\s*=\s*["']([^"']*)["']/i.exec(html)?.[1] ??
-    /<meta\b[^>]*content\s*=\s*["']([^"']*)["'][^>]*name\s*=\s*["']description["']/i.exec(html)?.[1];
+  const lowerHtml = asciiLower(html);
+  const title = extractTagInner(html, lowerHtml, 'title');
+  const description = extractMetaDescription(html);
 
-  let body = html.replace(/<!--[\s\S]*?-->/g, '').replace(DROPPED, '');
+  let body = replacePairedTags(stripComments(html), DROPPED_OPEN, () => '');
   if (options.mainContent ?? true) {
-    const region =
-      /<main\b[^>]*>([\s\S]*?)<\/main\s*>/i.exec(body) ?? /<article\b[^>]*>([\s\S]*?)<\/article\s*>/i.exec(body);
-    if (region) body = region[1];
+    const lowerBody = asciiLower(body);
+    const region = extractTagInner(body, lowerBody, 'main') ?? extractTagInner(body, lowerBody, 'article');
+    if (region !== undefined) body = region;
   }
 
   const links: string[] = [];
-  for (const match of body.matchAll(/<a\b[^>]*href\s*=\s*["']([^"'#][^"']*)["']/gi)) {
-    const href = decodeEntities(match[1]);
+  for (const match of body.matchAll(/<a\b([^<>]*)>/gi)) {
+    const hrefMatch = /\bhref\s*=\s*(?:"([^"#][^"]*)"|'([^'#][^']*)')/i.exec(match[1] as string);
+    if (!hrefMatch) continue;
+    const href = decodeEntities(hrefMatch[1] ?? hrefMatch[2] ?? '');
     try {
       links.push(options.baseUrl ? new URL(href, options.baseUrl).href : href);
     } catch {
@@ -83,15 +85,14 @@ export function htmlToText(html: string, options: HtmlToTextOptions = {}): HtmlT
     }
   }
 
-  const text = body
-    .replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1\s*>/gi, (_, level: string, inner: string) => {
-      return `\n\n${'#'.repeat(Number(level))} ${inner.replace(/<[^>]+>/g, '').trim()}\n\n`;
-    })
-    .replace(/<li\b[^>]*>/gi, '\n- ')
+  const text = replacePairedTags(body, HEADING_OPEN, (tag, inner) => {
+    return `\n\n${'#'.repeat(Number(tag[1]))} ${inner.replace(/<[^<>]+>/g, '').trim()}\n\n`;
+  })
+    .replace(/<li\b[^<>]*>/gi, '\n- ')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(td|th)\s*>/gi, '\t')
     .replace(BLOCK, '\n')
-    .replace(/<[^>]+>/g, '');
+    .replace(/<[^<>]+>/g, '');
 
   return {
     text: tidy(decodeEntities(text)),
@@ -123,6 +124,79 @@ export async function* loadHtml(
       },
     };
   }
+}
+
+function asciiLower(text: string): string {
+  return text.replace(/[A-Z]+/g, (part) => part.toLowerCase());
+}
+
+function findClosingTag(lower: string, tag: string, from: number): { start: number; end: number } | undefined {
+  const needle = `</${tag}`;
+  let search = from;
+  while (search < lower.length) {
+    const start = lower.indexOf(needle, search);
+    if (start === -1) return undefined;
+    let i = start + needle.length;
+    while (i < lower.length && /\s/.test(lower[i] as string)) i++;
+    if (lower[i] === '>') return { start, end: i + 1 };
+    search = i;
+  }
+  return undefined;
+}
+
+function stripComments(html: string): string {
+  let result = '';
+  let pos = 0;
+  while (pos < html.length) {
+    const start = html.indexOf('<!--', pos);
+    if (start === -1) return pos === 0 ? html : result + html.slice(pos);
+    const end = html.indexOf('-->', start + 4);
+    if (end === -1) return pos === 0 ? html : result + html.slice(pos);
+    result += html.slice(pos, start);
+    pos = end + 3;
+  }
+  return result;
+}
+
+function replacePairedTags(html: string, openPattern: RegExp, render: (tag: string, inner: string) => string): string {
+  const lower = asciiLower(html);
+  const missing = new Set<string>();
+  const open = new RegExp(openPattern.source, openPattern.flags);
+  let result = '';
+  let last = 0;
+  for (;;) {
+    const match = open.exec(html);
+    if (!match) return last === 0 ? html : result + html.slice(last);
+    const tag = (match[1] as string).toLowerCase();
+    if (missing.has(tag)) continue;
+    const innerStart = match.index + match[0].length;
+    const close = findClosingTag(lower, tag, innerStart);
+    if (!close) {
+      missing.add(tag);
+      continue;
+    }
+    result += html.slice(last, match.index) + render(tag, html.slice(innerStart, close.start));
+    last = close.end;
+    open.lastIndex = close.end;
+  }
+}
+
+function extractTagInner(html: string, lower: string, tag: string): string | undefined {
+  const match = new RegExp(`<${tag}\\b[^<>]*>`, 'i').exec(html);
+  if (!match) return undefined;
+  const start = match.index + match[0].length;
+  const close = findClosingTag(lower, tag, start);
+  return close ? html.slice(start, close.start) : undefined;
+}
+
+function extractMetaDescription(html: string): string | undefined {
+  for (const match of html.matchAll(/<meta\b([^<>]*)>/gi)) {
+    const attrs = match[1] as string;
+    if (!/\bname\s*=\s*(?:"description"|'description')/i.test(attrs)) continue;
+    const content = /\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    if (content) return content[1] ?? content[2];
+  }
+  return undefined;
 }
 
 function decodeEntities(text: string): string {

@@ -27,9 +27,32 @@ export function parseMarkdown(markdown: string): MarkdownDocument {
     }
   }
   const text = match ? markdown.slice(match[0].length) : markdown;
-  const heading = /^#\s+(.+?)\s*#*\s*$/m.exec(text);
-  const title = typeof frontMatter.title === 'string' ? frontMatter.title : heading?.[1];
+  const title = typeof frontMatter.title === 'string' ? frontMatter.title : extractHeading(text);
   return { text, frontMatter, ...(title ? { title } : {}) };
+}
+
+/** Finds the first `#` ATX heading in one linear pass without regex backtracking. */
+function extractHeading(text: string): string | undefined {
+  let start = 0;
+  while (start < text.length) {
+    let end = text.indexOf('\n', start);
+    if (end === -1) end = text.length;
+    let lineEnd = end > start && text[end - 1] === '\r' ? end - 1 : end;
+    if (text[start] === '#' && start + 1 < lineEnd && (text[start + 1] === ' ' || text[start + 1] === '\t')) {
+      let i = start + 1;
+      while (i < lineEnd && (text[i] === ' ' || text[i] === '\t')) i++;
+      while (lineEnd > i && (text[lineEnd - 1] === ' ' || text[lineEnd - 1] === '\t')) lineEnd--;
+      let stripped = lineEnd;
+      while (stripped > i && text[stripped - 1] === '#') stripped--;
+      if (stripped < lineEnd && (stripped === i || text[stripped - 1] === ' ' || text[stripped - 1] === '\t')) {
+        lineEnd = stripped;
+        while (lineEnd > i && (text[lineEnd - 1] === ' ' || text[lineEnd - 1] === '\t')) lineEnd--;
+      }
+      if (lineEnd > i) return text.slice(i, lineEnd);
+    }
+    start = end + 1;
+  }
+  return undefined;
 }
 
 /** Options for `loadMarkdown()`. */
@@ -68,17 +91,40 @@ export async function* loadMarkdown(
 
 /** Markdown with its syntax removed and its words kept. */
 export function markdownToPlainText(markdown: string): string {
-  return markdown
-    .replace(/^(```|~~~).*$/gm, '')
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/^\s*>\s?/gm, '')
+  const withoutLinks = stripMarkdownLinks(stripMarkdownLinks(markdown.replace(/^(```|~~~).*$/gm, ''), true), false);
+  return withoutLinks
+    .replace(/^#{1,6}[ \t]+/gm, '')
+    .replace(/^[ \t]*>[ \t]?/gm, '')
     .replace(/(\*\*|__)(.+?)\1/g, '$2')
     .replace(/(^|[^\w*])[*_]([^*_\n]+)[*_](?=[^\w*]|$)/g, '$1$2')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+}
+
+/** Strips `![alt](url)` (when `imagesOnly`) or `[label](url)` in one linear pass. */
+function stripMarkdownLinks(text: string, imagesOnly: boolean): string {
+  const needle = imagesOnly ? '![' : '[';
+  let result = '';
+  let last = 0;
+  let pos = 0;
+  while (pos < text.length) {
+    const start = text.indexOf(needle, pos);
+    if (start === -1) return last === 0 ? text : result + text.slice(last);
+    const labelStart = start + needle.length;
+    const closeBracket = text.indexOf(']', labelStart);
+    if (closeBracket === -1) return last === 0 ? text : result + text.slice(last);
+    if (text[closeBracket + 1] !== '(' || (!imagesOnly && closeBracket === labelStart)) {
+      pos = closeBracket + 1;
+      continue;
+    }
+    const closeParen = text.indexOf(')', closeBracket + 2);
+    if (closeParen === -1) return last === 0 ? text : result + text.slice(last);
+    result += text.slice(last, start) + text.slice(labelStart, closeBracket);
+    last = closeParen + 1;
+    pos = last;
+  }
+  return last === 0 ? text : result + text.slice(last);
 }
 
 function scalar(value: string): unknown {
