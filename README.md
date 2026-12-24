@@ -2,11 +2,11 @@
 
 Every adapter recorded with `nexus adapters verify`: those nexus-ai-pro ships, verified again against every build, and community adapters, as their own CI last recorded them, gathered daily from the URL each package names. A community record is checked as it was sealed and must name its package; it is listed, never run. To be listed, publish your record from your CI as the adapter kit guide describes.
 
-States are judged against nexus-ai-pro 3.2.1.
+States are judged against nexus-ai-pro 3.2.2.
 
 | Adapter | Kind | Version | Verified against | Contract | State | Checks | p95 | Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [nexus-ai-pro/rag/retrievers KeywordIndex](https://github.com/mkhitar-abrahamyan/nexus-ai/blob/main/src/rag/retrievers.ts) | retriever | 3.x | 3.2.1 | v1 | passing | 9/9 | add 0.75 ms, delete 0.04 ms, retrieve 0.19 ms | 2026-12-19, node 24.22.1 win32 x64 |
-| [nexus-ai-pro/store MemoryStore](https://github.com/mkhitar-abrahamyan/nexus-ai/blob/main/src/store/memory.ts) | store | 3.x | 3.2.1 | v1 | passing | 9/9 | delete 0.02 ms, get 0.07 ms, listNamespaces 0.09 ms, put 2.37 ms, search 0.17 ms | 2026-12-19, node 24.22.1 win32 x64 |
-| [nexus-ai-pro/rag MemoryVectorStore](https://github.com/mkhitar-abrahamyan/nexus-ai/blob/main/src/hallucination/retrieval.ts) | vector-store | 3.x | 3.2.1 | v2 | passing | 13/13 | add 0.55 ms, delete 0.03 ms, search 0.28 ms, searchVector 0.04 ms | 2026-12-19, node 24.22.1 win32 x64 |
-| [nexus-ai-pro/sqlite/vectors SqliteVectorStore](https://github.com/mkhitar-abrahamyan/nexus-ai/blob/main/src/sqlite/vectors.ts) | vector-store | 3.x | 3.2.1 | v2 | passing | 13/13 | add 0.88 ms, delete 0.13 ms, search 0.66 ms, searchVector 0.18 ms | 2026-12-19, node 24.22.1 win32 x64 |
+| [nexus-ai-pro/rag/retrievers KeywordIndex](https://github.com/mkhitar-abrahamyan/nexus-ai/blob/main/src/rag/retrievers.ts) | retriever | 3.x | 3.2.2 | v1 | passing | 9/9 | add 0.42 ms, delete 0.02 ms, retrieve 0.11 ms | 2026-12-24, node 24.22.1 win32 x64 |
+| [nexus-ai-pro/store MemoryStore](https://github.com/mkhitar-abrahamyan/nexus-ai/blob/main/src/store/memory.ts) | store | 3.x | 3.2.2 | v1 | passing | 9/9 | delete 0.01 ms, get 0.04 ms, listNamespaces 0.04 ms, put 1 ms, search 0.1 ms | 2026-12-24, node 24.22.1 win32 x64 |
+| [nexus-ai-pro/rag MemoryVectorStore](https://github.com/mkhitar-abrahamyan/nexus-ai/blob/main/src/hallucination/retrieval.ts) | vector-store | 3.x | 3.2.2 | v2 | passing | 13/13 | add 0.33 ms, delete 0.02 ms, search 0.19 ms, searchVector 0.02 ms | 2026-12-24, node 24.22.1 win32 x64 |
+| [nexus-ai-pro/sqlite/vectors SqliteVectorStore](https://github.com/mkhitar-abrahamyan/nexus-ai/blob/main/src/sqlite/vectors.ts) | vector-store | 3.x | 3.2.2 | v2 | passing | 13/13 | add 0.58 ms, delete 0.1 ms, search 0.35 ms, searchVector 0.1 ms | 2026-12-24, node 24.22.1 win32 x64 |
