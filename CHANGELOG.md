@@ -4,7 +4,24 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
-## [1.25.1] - 2026-12-24
+## [1.25.2] - 2026-12-24
+
+Security backport for the 1.x line (published under the `v1` npm dist-tag; supersedes the
+unpublished `1.25.1` tag after raising the `clean-install` ceiling for upstream `@types/node@^22`
+growth).
+
+### Security
+
+- **Sitemap and Markdown heading ReDoS (`nexus-ai-pro/loaders/web`, `nexus-ai-pro/loaders/markdown`, CWE-1333):**
+  eliminated cubic-time backtracking in `sitemapUrls()` on unclosed `<loc>` elements with
+  whitespace and in `parseMarkdown()` on `#` headings with long runs of whitespace. Privately
+  reported by F1Security Team HLML (@HLMLSAMDO).
+- **HTML and Markdown plain-text ReDoS (`nexus-ai-pro/loaders/html`, `nexus-ai-pro/loaders/markdown`, CWE-1333):**
+  replaced cubic `<meta>` description expressions and quadratic comment, paired-tag, unclosed-tag,
+  blockquote, and link/image expressions in `htmlToText()` and `markdownToPlainText()` with
+  linear-time scans.
+
+## [1.25.1] - 2026-12-24 (unpublished)
 
 Security backport for the 1.x line: linear-time parsing across the sitemap, Markdown, and HTML RAG
 loaders, closing CWE-1333 ReDoS vulnerabilities (published under the `v1` npm dist-tag).

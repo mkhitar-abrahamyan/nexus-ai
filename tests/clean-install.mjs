@@ -61,8 +61,9 @@ const MAX_UNPACKED_BYTES = 5_650_000;
 // the difference from the unpacked size above is `zod`, `ajv`, and `@types/node`, which is why the
 // README size table reports third-party install cost per entry point. Raised with the unpacked ceiling
 // in 1.21.0, 1.22.0, 1.23.0, and 1.24.0; slimming the root and making the validators optional in 2.0 is
-// what brings it down.
-const MAX_INSTALLED_BYTES = 13_000_000;
+// what brings it down. Raised again in 1.25.2 for upstream `@types/node@^22.0.0` growth on npm since
+// 1.25.0 (measured at 13,029,347 bytes in CI).
+const MAX_INSTALLED_BYTES = 14_000_000;
 mkdirSync(packDir);
 mkdirSync(consumerDir);
 let keepTempDir = false;
