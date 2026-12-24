@@ -47,6 +47,11 @@ before(async () => {
       response.end(`<urlset><url><loc>${origin}/guide</loc></url><url><loc>${origin}/notes.txt</loc></url></urlset>`);
       return;
     }
+    if (url === '/redos-sitemap.xml') {
+      response.writeHead(200, { 'content-type': 'application/xml' });
+      response.end(`<loc>${'\t'.repeat(50_000)}\0<url><loc>  ${origin}/notes.txt  </loc></url><loc>   </loc>`);
+      return;
+    }
     if (url === '/more.xml.gz') {
       response.writeHead(200, { 'content-type': 'application/gzip' });
       response.end(
@@ -112,9 +117,16 @@ test('Markdown keeps its front matter and title as metadata, and can be reduced 
   assert.deepEqual(parsed.frontMatter, { title: 'Refunds', tags: ['billing', 'policy'], draft: false, order: 2 });
   assert.equal(parsed.title, 'Refunds');
   assert.equal(parseMarkdown('# From heading\n\nbody').title, 'From heading');
+  assert.equal(parseMarkdown('# Title ##  \n\nbody').title, 'Title');
+  assert.equal(parseMarkdown('# C#\n\nbody').title, 'C#');
+  assert.equal(parseMarkdown('# C# ##\n\nbody').title, 'C#');
+  assert.equal(parseMarkdown('#   \n# Real heading').title, 'Real heading');
+  assert.equal(parseMarkdown('#\nNot a heading').title, undefined);
   assert.equal(
-    markdownToPlainText('# Title\n\nSee **the** [docs](https://x.test) and `code`.\n\n```ts\nconst a = 1;\n```'),
-    'Title\n\nSee the docs and code.\n\nconst a = 1;',
+    markdownToPlainText(
+      '# Title\n\n> Quoted\n\nSee **the** [docs](https://x.test), [![badge](https://img.test/b.png)](https://x.test), and `code`.\n\n```ts\nconst a = 1;\n```',
+    ),
+    'Title\n\nQuoted\n\nSee the docs, badge, and code.\n\nconst a = 1;',
   );
   const [document] = await collectDocuments(
     loadMarkdown({ source: 'r.md', content: '---\nteam: billing\n---\n# Refunds\n**Fast**' }, { plainText: true }),
@@ -132,6 +144,55 @@ test('HTML becomes readable text with headings, without scripts, navigation, or 
   assert.equal(page.text, '## Section\n\nOne’s bold\nline\n\n- first\n- second\nnext');
   assert.deepEqual(page.links, ['https://example.test/next']);
   assert.match(htmlToText('<body><nav>Menu</nav><p>All</p></body>', { mainContent: false }).text, /Menu/);
+  const reversedMeta = htmlToText(
+    '<head><meta content="Reversed order" name="description">İ<title>Turkish İ Title</title></head><body>İ<script>evil()</script><article><p>Keep</p></article></body>',
+  );
+  assert.equal(reversedMeta.description, 'Reversed order');
+  assert.equal(reversedMeta.title, 'Turkish İ Title');
+  assert.equal(reversedMeta.text, 'Keep');
+});
+
+test('loaders parse adversarial ReDoS inputs in linear time (CWE-1333)', async () => {
+  const measure = async <T>(run: () => Promise<T> | T): Promise<{ value: T; ms: number }> => {
+    const start = performance.now();
+    const value = await run();
+    return { value, ms: performance.now() - start };
+  };
+
+  // Unclosed <loc> with 50,000 tabs followed by a valid <loc> and a blank <loc>.
+  const sitemap = await measure(() => sitemapUrls(`${origin}/redos-sitemap.xml`, { allowPrivateNetworks: true }));
+  assert.deepEqual(sitemap.value, [`${origin}/notes.txt`]);
+  assert.ok(sitemap.ms < 1_000, `sitemapUrls took ${sitemap.ms.toFixed(1)}ms`);
+
+  // Heading with 50,000 spaces and a trailing NUL (previously cubic).
+  const heading = await measure(() => parseMarkdown(`# a${' '.repeat(50_000)}\0`));
+  assert.equal(heading.value.title, `a${' '.repeat(50_000)}\0`);
+  assert.ok(heading.ms < 1_000, `parseMarkdown took ${heading.ms.toFixed(1)}ms`);
+
+  // Markdown plain-text stripping with repeated newlines and unclosed link/image openers.
+  for (const [label, input] of [
+    ['newlines', '\n'.repeat(50_000)],
+    ['unclosed images', '!['.repeat(50_000)],
+    ['unclosed links', '['.repeat(50_000)],
+    ['unclosed link parens', '[a]('.repeat(20_000)],
+  ] as const) {
+    const result = await measure(() => markdownToPlainText(input));
+    assert.ok(result.ms < 1_000, `markdownToPlainText (${label}) took ${result.ms.toFixed(1)}ms`);
+  }
+
+  // HTML parsing with cubic <meta> and quadratic unclosed tag/comment payloads.
+  for (const [label, input] of [
+    ['unclosed meta name', '<meta name="description" '.repeat(5_000)],
+    ['unclosed meta content', '<meta content="a" '.repeat(5_000)],
+    ['unclosed scripts', '<script>'.repeat(20_000)],
+    ['unclosed comments', '<!--'.repeat(20_000)],
+    ['unclosed divs', '<div '.repeat(20_000)],
+    ['unclosed headings', '<h1>'.repeat(20_000)],
+    ['unclosed anchors', '<a href="a'.repeat(20_000)],
+  ] as const) {
+    const result = await measure(() => htmlToText(input));
+    assert.ok(result.ms < 1_000, `htmlToText (${label}) took ${result.ms.toFixed(1)}ms`);
+  }
 });
 
 test('CSV parses by RFC 4180 and loads one document per row', async () => {
