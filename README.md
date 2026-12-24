@@ -226,7 +226,9 @@ Shipped so far:
 - self-managed deployment at scale: revisions and canaries with automatic rollback, a worker queue
   that autoscales on Kubernetes, and per-tenant limits;
 - the bridge to 2.0: every capability on a subpath of its own, everything 2.0 removes deprecated, and
-  a codemod that moves your imports.
+  a codemod that moves your imports;
+- 1.25.1 security patch: linear-time sitemap, Markdown, and HTML loader parsing (closing CWE-1333
+  ReDoS across `nexus-ai-pro/loaders/web`, `/loaders/markdown`, and `/loaders/html`).
 
 Next: 2.0.0 consolidates. It slims the root import to the core client; `npx nexus migrate src --write`
 moves your imports today, and [MIGRATING.md](https://github.com/mkhitar-abrahamyan/nexus-ai/blob/main/MIGRATING.md)
