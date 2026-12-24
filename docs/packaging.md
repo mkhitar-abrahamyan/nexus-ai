@@ -169,10 +169,10 @@ declarations, which carry every doc comment to your editor.
 | `nexus-ai-pro/tracing/otlp` | 30 KB | 8% | none |
 | `nexus-ai-pro/telephony/twilio` | 30 KB | 8% | none |
 | `nexus-ai-pro/realtime/openai-websocket` | 29 KB | 8% | none |
+| `nexus-ai-pro/loaders/web` | 29 KB | 8% | none |
 | `nexus-ai-pro/images/inputs` | 27 KB | 7% | none |
 | `nexus-ai-pro/evaluate/generate` | 27 KB | 7% | none |
 | `nexus-ai-pro/server/tenancy` | 27 KB | 7% | none |
-| `nexus-ai-pro/loaders/web` | 26 KB | 7% | none |
 | `nexus-ai-pro/runtime` | 25 KB | 7% | none |
 | `nexus-ai-pro/voice/google` | 25 KB | 7% | none |
 | `nexus-ai-pro/images/assets` | 25 KB | 7% | none |
@@ -245,6 +245,7 @@ declarations, which carry every doc comment to your editor.
 | `nexus-ai-pro/graph/lint` | 9 KB | 2% | none |
 | `nexus-ai-pro/tracing/spool` | 9 KB | 2% | none |
 | `nexus-ai-pro/ops/circuit-breaker` | 9 KB | 2% | none |
+| `nexus-ai-pro/loaders/html` | 9 KB | 2% | none |
 | `nexus-ai-pro/agent/permissions` | 8 KB | 2% | none |
 | `nexus-ai-pro/store/redis` | 8 KB | 2% | none |
 | `nexus-ai-pro/credentials` | 8 KB | 2% | none |
@@ -253,6 +254,7 @@ declarations, which carry every doc comment to your editor.
 | `nexus-ai-pro/store` | 7 KB | 2% | none |
 | `nexus-ai-pro/ops/rate-limit-adapters` | 7 KB | 2% | none |
 | `nexus-ai-pro/loaders` | 7 KB | 2% | none |
+| `nexus-ai-pro/loaders/markdown` | 7 KB | 2% | none |
 | `nexus-ai-pro/loaders/csv` | 7 KB | 2% | none |
 | `nexus-ai-pro/rag/elasticsearch` | 7 KB | 2% | none |
 | `nexus-ai-pro/embeddings/batch/mock` | 6 KB | 2% | none |
@@ -263,7 +265,6 @@ declarations, which carry every doc comment to your editor.
 | `nexus-ai-pro/postgres/circuits` | 6 KB | 2% | none |
 | `nexus-ai-pro/ops/circuit-store` | 6 KB | 2% | none |
 | `nexus-ai-pro/telephony/realtime-bridge` | 6 KB | 2% | none |
-| `nexus-ai-pro/loaders/html` | 6 KB | 2% | none |
 | `nexus-ai-pro/providers/errors` | 5 KB | 1% | none |
 | `nexus-ai-pro/embeddings/mock` | 5 KB | 1% | none |
 | `nexus-ai-pro/sqlite/embedding-cache` | 5 KB | 1% | none |
@@ -274,7 +275,6 @@ declarations, which carry every doc comment to your editor.
 | `nexus-ai-pro/cache/semantic-cache` | 5 KB | 1% | none |
 | `nexus-ai-pro/rag` | 5 KB | 1% | none |
 | `nexus-ai-pro/loaders/text` | 5 KB | 1% | none |
-| `nexus-ai-pro/loaders/markdown` | 5 KB | 1% | none |
 | `nexus-ai-pro/rag/rerankers` | 5 KB | 1% | none |
 | `nexus-ai-pro/pipeline` | 4 KB | 1% | none |
 | `nexus-ai-pro/prompts/redis` | 4 KB | 1% | none |
