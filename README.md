@@ -356,7 +356,10 @@ Shipped so far:
   and per-attempt failover budgets and rate-limit fallback;
 - 3.2.1 Node.js security baseline: pinned patched LTS versions (`^22.24.0`, `^24.24.0`, `^26.15.1`)
   across CI workflows, `deploy/app/Dockerfile` (`node:22.24.0-alpine`), `deploy/app`, and
-  `nexus-ai-pro-studio` (mitigating CVE-2026-143945 and the December 2026 Node.js security releases).
+  `nexus-ai-pro-studio` (mitigating CVE-2026-143945 and the December 2026 Node.js security releases);
+- 3.2.2 linear-time sitemap, Markdown, and HTML loader parsing (closing CWE-1333 ReDoS across
+  `nexus-ai-pro/loaders/web`, `/loaders/markdown`, and `/loaders/html`; backported to `2.22.1` and
+  `1.25.1`).
 
 Upgrading from 2.x: 3.0 turns on three defaults 2.x kept opt-in, and `useDefaults('2.x')` keeps them
 off until you are ready; from 1.x, `npx nexus migrate src --write` moves your imports.

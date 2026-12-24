@@ -4,6 +4,22 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [3.2.2] - 2026-12-24
+
+Linear-time parsing across the sitemap, Markdown, and HTML RAG loaders, closing CWE-1333 ReDoS
+vulnerabilities (also backported to `2.22.1` and `1.25.1`).
+
+### Security
+
+- **Sitemap and Markdown heading ReDoS (`nexus-ai-pro/loaders/web`, `nexus-ai-pro/loaders/markdown`, CWE-1333):**
+  eliminated cubic-time backtracking in `sitemapUrls()` on unclosed `<loc>` elements with
+  whitespace and in `parseMarkdown()` on `#` headings with long runs of whitespace. Privately
+  reported by F1Security Team HLML (@HLMLSAMDO).
+- **HTML and Markdown plain-text ReDoS (`nexus-ai-pro/loaders/html`, `nexus-ai-pro/loaders/markdown`, CWE-1333):**
+  replaced cubic `<meta>` description expressions and quadratic comment, paired-tag, unclosed-tag,
+  blockquote, and link/image expressions in `htmlToText()` and `markdownToPlainText()` with
+  linear-time scans.
+
 ## [3.2.1] - 2026-12-19
 
 Node.js December 2026 security baseline across `nexus-ai-pro-studio`, the self-hosted deployment

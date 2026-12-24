@@ -18,14 +18,14 @@
     "kind": "vector-store",
     "version": 2
   },
-  "nexusVersion": "3.2.1",
-  "verifiedAt": "2026-12-19T18:47:07.343Z",
+  "nexusVersion": "3.2.2",
+  "verifiedAt": "2026-12-24T04:32:45.533Z",
   "runtime": "node 24.22.1 win32 x64",
   "compatible": true,
   "passed": true,
   "checks": [
     {
-      "name": "declares support for nexus-ai-pro 3.2.1",
+      "name": "declares support for nexus-ai-pro 3.2.2",
       "ok": true
     },
     {
@@ -80,24 +80,24 @@
   "benchmark": {
     "add": {
       "calls": 4,
-      "p50Ms": 0.09,
-      "p95Ms": 0.88
+      "p50Ms": 0.05,
+      "p95Ms": 0.58
     },
     "search": {
       "calls": 9,
-      "p50Ms": 0.18,
-      "p95Ms": 0.66
+      "p50Ms": 0.11,
+      "p95Ms": 0.35
     },
     "searchVector": {
       "calls": 1,
-      "p50Ms": 0.18,
-      "p95Ms": 0.18
+      "p50Ms": 0.1,
+      "p95Ms": 0.1
     },
     "delete": {
       "calls": 2,
       "p50Ms": 0,
-      "p95Ms": 0.13
+      "p95Ms": 0.1
     }
   },
-  "digest": "ab38a5d4fcaeb459824b929dcc605a58ac37a99740800afcea6a1d0188cb16eb"
+  "digest": "8fbdf0016f130a5c729c2d2dc77a93a51b91629ab848da397acaa4f56b29f014"
 }
