@@ -346,7 +346,7 @@ Shipped so far:
   the client; OpenAPI tools that send each operation's credentials; tokens, API keys, and sessions the
   server issues; and a studio that signs people in with your identity provider and serves many
   tenants, each seeing only its own;
-- 2.22.1 security patch: linear-time sitemap, Markdown, and HTML loader parsing (closing CWE-1333
+- 2.22.2 security patch: linear-time sitemap, Markdown, and HTML loader parsing (closing CWE-1333
   ReDoS across `nexus-ai-pro/loaders/web`, `/loaders/markdown`, and `/loaders/html`).
 
 Upgrading from 1.x: `npx nexus migrate src --write` moves your imports, and
