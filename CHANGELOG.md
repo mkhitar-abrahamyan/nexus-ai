@@ -4,6 +4,31 @@ Notable changes to this project are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [3.2.3] - 2026-12-28
+
+The model registry and provider defaults, current as of 2026-12-28: Claude Opus 5.6 and Sonnet 5.6,
+Gemini Helium and Nano Banana 3, Mistral 5 Flash and Nano, OpenAI `gpt-image-2.6-sunburst`, and
+Runway's December video models.
+
+### Changed
+
+- **The model registry is current as of 2026-12-28.** New models: Anthropic `claude-opus-5-6` and
+  `claude-sonnet-5-6` (released 2026-12-21; adaptive thinking always on, forced tool choice rejected);
+  Google `gemini-helium` (2026-12-18; 1M context, five thinking levels) and `gemini-nano-banana-3`
+  (2026-12-08; image generation and editing); and Mistral preview models `mistral/mistral-5-flash` and
+  `mistral/mistral-5-nano` (2026-12-17; 1M context, 256K output, reasoning efforts `low`/`high`/`max`).
+- **Intent and version aliases follow:** `anthropic/balanced` is `claude-sonnet-5-6`, and
+  `mistral/coding` moves off retiring `mistral/codestral-2508` (shutting down 2026-12-31) to
+  `mistral/mistral-large-4-0`. Added `claude-opus-5.6`, `claude-sonnet-5.6`,
+  `mistral/mistral-5-0-flash`, and `mistral/mistral-5-0-nano`.
+- **Groq pricing:** `groq/openai/gpt-oss-safeguard-20b` updated to match Groq's December 2026 pricing
+  ($0.17 input, $0.36 output, $0.09 cached input per million tokens).
+- **Images & video defaults:** `OpenAIImageProvider` defaults to `gpt-image-2.6-sunburst` (replacing
+  `gpt-image-2`, shutting down 2027-02-10). `RunwayVideoProvider` adds `seedance2_6`, `pixverse_v7`,
+  `muse_video_2`, `kling_4_5`, and `kling_4`, and notes 4K support on `seedance2_5`.
+- **`nexus migrate` suggests `claude-opus-5-6` and `claude-sonnet-5-6`** for retired Claude Opus and
+  Sonnet names.
+
 ## [3.2.2] - 2026-12-24
 
 Linear-time parsing across the sitemap, Markdown, and HTML RAG loaders, closing CWE-1333 ReDoS
@@ -3650,7 +3675,9 @@ shared policy vocabulary is in place for a future release that revisits this.
 - URL fetching rejects unsafe private-network targets and limits response reads.
 - CLI and audit findings no longer disclose detected secret values.
 
-[Unreleased]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.2.1...HEAD
+[Unreleased]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.2.3...HEAD
+[3.2.3]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.2.2...v3.2.3
+[3.2.2]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.2.1...v3.2.2
 [3.2.1]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.2.0...v3.2.1
 [3.2.0]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.1.1...v3.2.0
 [3.1.1]: https://github.com/mkhitar-abrahamyan/nexus-ai/compare/v3.1.0...v3.1.1

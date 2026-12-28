@@ -1,6 +1,62 @@
 {
   "provider": "mistral",
   "models": {
+    "mistral/mistral-5-flash": {
+      "provider": "mistral",
+      "family": "mistral-5-flash",
+      "inputModalities": ["text", "image"],
+      "outputModalities": ["text"],
+      "streaming": true,
+      "toolCalling": true,
+      "structuredOutputs": true,
+      "jsonMode": true,
+      "reasoning": {
+        "efforts": ["low", "high", "max"]
+      },
+      "toolChoice": true,
+      "parallelToolCalls": true,
+      "seed": true,
+      "penalties": true,
+      "maxContextTokens": 1000000,
+      "maxOutputTokens": 256000,
+      "costPer1kInput": 0.00020999999999999998,
+      "costPer1kOutput": 0.0006,
+      "costPer1kCachedInput": 0.000025,
+      "qualityScore": 93,
+      "speedScore": 92,
+      "release": "2026-12-17",
+      "status": "preview",
+      "endpoints": ["chat"],
+      "notes": "Public preview. Rejects reasoning effort none; defaults to high."
+    },
+    "mistral/mistral-5-nano": {
+      "provider": "mistral",
+      "family": "mistral-5-nano",
+      "inputModalities": ["text", "image"],
+      "outputModalities": ["text"],
+      "streaming": true,
+      "toolCalling": true,
+      "structuredOutputs": true,
+      "jsonMode": true,
+      "reasoning": {
+        "efforts": ["low", "high", "max"]
+      },
+      "toolChoice": true,
+      "parallelToolCalls": true,
+      "seed": true,
+      "penalties": true,
+      "maxContextTokens": 1000000,
+      "maxOutputTokens": 256000,
+      "costPer1kInput": 0.00010499999999999999,
+      "costPer1kOutput": 0.0003,
+      "costPer1kCachedInput": 0.0000125,
+      "qualityScore": 86,
+      "speedScore": 96,
+      "release": "2026-12-17",
+      "status": "preview",
+      "endpoints": ["chat"],
+      "notes": "Public preview. Rejects reasoning effort none; defaults to high."
+    },
     "mistral/mistral-large-4-0": {
       "provider": "mistral",
       "family": "mistral-large-4",
@@ -198,7 +254,7 @@
       "release": "2025-08",
       "status": "deprecated",
       "endpoints": ["chat"],
-      "notes": "Code model for fill-in-the-middle and code generation. Mistral retires it on 2026-12-31 and names no replacement."
+      "notes": "Code model for fill-in-the-middle and code generation. Mistral retires it on 2026-12-31; migrate to mistral/mistral-5-flash or mistral/mistral-large-4-0."
     },
     "mistral/mistral-moderation-2603": {
       "provider": "mistral",

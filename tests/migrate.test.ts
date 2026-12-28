@@ -153,7 +153,7 @@ test('model names the 2.0 registry dropped are reported with their replacement',
     notes.map((note) => note.line),
     [1, 2],
   );
-  assert.match(notes[0]?.message ?? '', /`claude-sonnet-5-5`/);
+  assert.match(notes[0]?.message ?? '', /`claude-sonnet-5-6`/);
   assert.match(notes[1]?.message ?? '', /`deepseek\/deepseek-flash`/);
 });
 

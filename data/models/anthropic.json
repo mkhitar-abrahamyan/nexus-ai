@@ -39,6 +39,82 @@
       "sampling": false,
       "notes": "Thinking is always on. Rejects forced tool choice."
     },
+    "claude-opus-5-6": {
+      "provider": "anthropic",
+      "family": "claude-opus-5.6",
+      "inputModalities": ["text", "image"],
+      "outputModalities": ["text"],
+      "streaming": true,
+      "toolCalling": true,
+      "structuredOutputs": false,
+      "jsonMode": false,
+      "reasoning": {
+        "efforts": ["low", "medium", "high", "xhigh", "max"]
+      },
+      "promptCaching": {
+        "explicit": true,
+        "ttls": ["5m", "1h"],
+        "minTokens": 1024,
+        "maxBreakpoints": 4
+      },
+      "toolChoice": false,
+      "parallelToolCalls": true,
+      "topK": false,
+      "penalties": false,
+      "seed": false,
+      "maxContextTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "costPer1kInput": 0.004,
+      "costPer1kOutput": 0.02,
+      "costPer1kCachedInput": 0.0002,
+      "costPer1kCacheWrite": 0.005,
+      "qualityScore": 99,
+      "speedScore": 76,
+      "release": "2026-12-21",
+      "knowledgeCutoff": "2026-10",
+      "status": "stable",
+      "endpoints": ["messages"],
+      "sampling": false,
+      "notes": "Thinking is always on, at effort medium by default. Rejects forced tool choice."
+    },
+    "claude-sonnet-5-6": {
+      "provider": "anthropic",
+      "family": "claude-sonnet-5.6",
+      "inputModalities": ["text", "image"],
+      "outputModalities": ["text"],
+      "streaming": true,
+      "toolCalling": true,
+      "structuredOutputs": false,
+      "jsonMode": false,
+      "reasoning": {
+        "efforts": ["low", "medium", "high", "xhigh", "max"]
+      },
+      "promptCaching": {
+        "explicit": true,
+        "ttls": ["5m", "1h"],
+        "minTokens": 1024,
+        "maxBreakpoints": 4
+      },
+      "toolChoice": false,
+      "parallelToolCalls": true,
+      "topK": false,
+      "penalties": false,
+      "seed": false,
+      "maxContextTokens": 1000000,
+      "maxOutputTokens": 128000,
+      "costPer1kInput": 0.002,
+      "costPer1kOutput": 0.01,
+      "costPer1kCachedInput": 0.0001,
+      "costPer1kCacheWrite": 0.0025,
+      "qualityScore": 98,
+      "speedScore": 88,
+      "release": "2026-12-21",
+      "knowledgeCutoff": "2026-10",
+      "status": "stable",
+      "endpoints": ["messages"],
+      "sampling": false,
+      "notes": "Thinking is always on, at effort medium by default. Rejects forced tool choice."
+    },
     "claude-opus-5-5": {
       "provider": "anthropic",
       "family": "claude-opus-5.5",
@@ -75,7 +151,7 @@
       "status": "stable",
       "endpoints": ["messages"],
       "sampling": false,
-      "notes": "Thinking is always on, at effort medium by default. Rejects forced tool choice."
+      "notes": "Thinking is always on, at effort medium by default. Rejects forced tool choice. Superseded by claude-opus-5-6."
     },
     "claude-sonnet-5-5": {
       "provider": "anthropic",
@@ -113,7 +189,7 @@
       "status": "stable",
       "endpoints": ["messages"],
       "sampling": false,
-      "notes": "Effort none turns off up-front thinking only, at effort high or below. Rejects forced tool choice."
+      "notes": "Effort none turns off up-front thinking only, at effort high or below. Rejects forced tool choice. Superseded by claude-sonnet-5-6."
     },
     "claude-haiku-5-5": {
       "provider": "anthropic",
@@ -523,7 +599,7 @@
       "knowledgeCutoff": "2025-05",
       "status": "deprecated",
       "endpoints": ["messages"],
-      "notes": "Anthropic retires it on 2027-01-22; migrate to claude-opus-5-5."
+      "notes": "Anthropic retires it on 2027-01-22; migrate to claude-opus-5-6."
     }
   }
 }

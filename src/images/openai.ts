@@ -22,7 +22,7 @@ import {
 import type { AssetTransformer } from './transform.js';
 
 const DEFAULT_BASE_URL = 'https://api.openai.com/v1';
-const DEFAULT_MODEL = 'gpt-image-2';
+const DEFAULT_MODEL = 'gpt-image-2.6-sunburst';
 const DEFAULT_MAX_INPUT_BYTES = 50 * 1024 * 1024;
 const OPENAI_IMAGE_FORMATS = ['png', 'jpeg', 'webp'] as const;
 const OPENAI_INPUT_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
@@ -39,7 +39,7 @@ export interface OpenAIImageProviderConfig {
   project?: string;
   /** Headers added to every request. */
   defaultHeaders?: Record<string, string>;
-  /** Model used when a request names none. Defaults to `gpt-image-2`. */
+  /** Model used when a request names none. Defaults to `gpt-image-2.6-sunburst`. */
   defaultModel?: string;
   /** Largest input image accepted, in bytes. Defaults to 50 MiB. */
   maxInputBytes?: number;

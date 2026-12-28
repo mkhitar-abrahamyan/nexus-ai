@@ -137,7 +137,7 @@ export interface AliasMetadata {
  * `models.registry` when exact numbers matter.
  */
 export const REGISTRY_PROVENANCE = {
-  verifiedAt: '2026-12-15',
+  verifiedAt: '2026-12-28',
   source: 'provider documentation',
 } as const;
 
@@ -696,6 +696,38 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
     toolChoice: false,
     notes: 'Thinking is always on. Rejects forced tool choice.',
   },
+  'claude-opus-5-6': {
+    ...claudeAdaptive(
+      'claude-opus-5.6',
+      4,
+      20,
+      99,
+      76,
+      128000,
+      '2026-12-21',
+      '2026-10',
+      ADAPTIVE_EFFORTS.alwaysOn,
+      0.05,
+    ),
+    toolChoice: false,
+    notes: 'Thinking is always on, at effort medium by default. Rejects forced tool choice.',
+  },
+  'claude-sonnet-5-6': {
+    ...claudeAdaptive(
+      'claude-sonnet-5.6',
+      2,
+      10,
+      98,
+      88,
+      128000,
+      '2026-12-21',
+      '2026-10',
+      ADAPTIVE_EFFORTS.alwaysOn,
+      0.05,
+    ),
+    toolChoice: false,
+    notes: 'Thinking is always on, at effort medium by default. Rejects forced tool choice.',
+  },
   'claude-opus-5-5': {
     ...claudeAdaptive(
       'claude-opus-5.5',
@@ -710,12 +742,14 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
       0.05,
     ),
     toolChoice: false,
-    notes: 'Thinking is always on, at effort medium by default. Rejects forced tool choice.',
+    notes:
+      'Thinking is always on, at effort medium by default. Rejects forced tool choice. Superseded by claude-opus-5-6.',
   },
   'claude-sonnet-5-5': {
     ...claudeAdaptive('claude-sonnet-5.5', 2, 10, 97, 88, 128000, '2026-09-28', '2026-06', ADAPTIVE_EFFORTS.full, 0.05),
     toolChoice: false,
-    notes: 'Effort none turns off up-front thinking only, at effort high or below. Rejects forced tool choice.',
+    notes:
+      'Effort none turns off up-front thinking only, at effort high or below. Rejects forced tool choice. Superseded by claude-sonnet-5-6.',
   },
   'claude-haiku-5-5': {
     ...claudeAdaptive('claude-haiku-5.5', 0.1, 0.5, 90, 99, 128000, '2026-10-07', '2026-06', ADAPTIVE_EFFORTS.full),
@@ -787,7 +821,7 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
   'claude-opus-4-5-20251101': {
     ...claude('claude-opus-4.5', 5, 25, 92, 72, 64000, '2025-11-24', '2025-05'),
     status: 'deprecated',
-    notes: 'Anthropic retires it on 2027-01-22; migrate to claude-opus-5-5.',
+    notes: 'Anthropic retires it on 2027-01-22; migrate to claude-opus-5-6.',
   },
 
   // Google Gemini 4 - implicit caching only. Output defaults to 65,536 tokens; long decode reaches 1M.
@@ -810,6 +844,12 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
   },
   'gemini-4-hydrogen': {
     ...gemini('gemini-4', 1048576, 1.5, 7.5, 96, 90, '2026-11-12', undefined),
+    costPer1kCachedInput: 0.000075,
+    notes: GEMINI_4_CACHE_NOTE,
+  },
+  'gemini-helium': {
+    ...gemini('gemini-4', 1048576, 1.5, 7.5, 97, 92, '2026-12-18', undefined),
+    reasoning: { efforts: ['minimal', 'low', 'medium', 'high', 'xhigh'] },
     costPer1kCachedInput: 0.000075,
     notes: GEMINI_4_CACHE_NOTE,
   },
@@ -859,6 +899,16 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
     maxOutputTokens: 32768,
     notes: 'The output price is the image rate; text output costs less.',
   },
+  'gemini-nano-banana-3': {
+    ...gemini('gemini-nano-banana-3', 131072, 1.5, 30, 94, 88, '2026-12-08', undefined),
+    inputModalities: ['text', 'image', 'video', 'pdf'],
+    outputModalities: ['text', 'image'],
+    toolCalling: false,
+    structuredOutputs: false,
+    reasoning: { efforts: ['minimal', 'medium', 'high'] },
+    notes:
+      'The output price is the image rate ($30/M tokens; ~$0.034 at 1K, $0.050 at 2K, $0.113 at 4K, $0.340 at 8K); text output costs $7.50/M.',
+  },
   'gemini-3.1-flash-image': {
     ...gemini('gemini-3.1-image', 131072, 0.5, 60, 84, 86, '2026-02', undefined),
     inputModalities: ['text', 'image', 'video', 'pdf'],
@@ -868,7 +918,7 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
     maxOutputTokens: 32768,
     status: 'deprecated',
     notes:
-      'The output price is the image rate; text output costs less. Google deprecated it on 2026-10-06 with no shutdown date yet; gemini-nano-banana-2.1 succeeds it.',
+      'The output price is the image rate; text output costs less. Google deprecated it on 2026-10-06 with no shutdown date yet; gemini-nano-banana-3 succeeds it.',
   },
   'gemini-2.5-pro': {
     ...gemini('gemini-2.5', 1048576, 0.75, 3.75, 86, 76, '2025-06', '2025-01'),
@@ -948,19 +998,10 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
     'deprecated',
     'Groq ended on-demand access on 2026-08-16 and offers it through sales; migrate to groq/openai/gpt-oss-20b.',
   ),
-  'groq/openai/gpt-oss-safeguard-20b': openAiCompatible(
-    'groq',
-    'safety',
-    ['text'],
-    131072,
-    65536,
-    0.075,
-    0.3,
-    70,
-    100,
-    '2025',
-    'preview',
-  ),
+  'groq/openai/gpt-oss-safeguard-20b': {
+    ...openAiCompatible('groq', 'safety', ['text'], 131072, 65536, 0.17, 0.36, 70, 100, '2025', 'preview'),
+    costPer1kCachedInput: 0.00009,
+  },
   'groq/meta-llama/llama-prompt-guard-2-22m': openAiCompatible(
     'groq',
     'prompt-guard',
@@ -1003,6 +1044,42 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
   ),
 
   // Mistral AI
+  'mistral/mistral-5-flash': {
+    ...openAiCompatible(
+      'mistral',
+      'mistral-5-flash',
+      ['text', 'image'],
+      1000000,
+      256000,
+      0.21,
+      0.6,
+      93,
+      92,
+      '2026-12-17',
+      'preview',
+    ),
+    reasoning: { efforts: ['low', 'high', 'max'] },
+    costPer1kCachedInput: 0.000025,
+    notes: 'Public preview. Rejects reasoning effort none; defaults to high.',
+  },
+  'mistral/mistral-5-nano': {
+    ...openAiCompatible(
+      'mistral',
+      'mistral-5-nano',
+      ['text', 'image'],
+      1000000,
+      256000,
+      0.105,
+      0.3,
+      86,
+      96,
+      '2026-12-17',
+      'preview',
+    ),
+    reasoning: { efforts: ['low', 'high', 'max'] },
+    costPer1kCachedInput: 0.0000125,
+    notes: 'Public preview. Rejects reasoning effort none; defaults to high.',
+  },
   'mistral/mistral-large-4-0': {
     ...openAiCompatible('mistral', 'mistral-large-4', ['text', 'image'], 1000000, 262144, 0.7, 2.1, 94, 80, '2026-11'),
     reasoning: { efforts: ['low', 'medium', 'high'] },
@@ -1092,7 +1169,7 @@ export const KNOWN_MODELS: Record<string, ModelCapabilities> = {
     86,
     '2025-08',
     'deprecated',
-    'Code model for fill-in-the-middle and code generation. Mistral retires it on 2026-12-31 and names no replacement.',
+    'Code model for fill-in-the-middle and code generation. Mistral retires it on 2026-12-31; migrate to mistral/mistral-5-flash or mistral/mistral-large-4-0.',
   ),
   'mistral/mistral-moderation-2603': openAiCompatible(
     'mistral',
@@ -1209,7 +1286,7 @@ export const MODEL_ALIASES: Record<string, string> = {
   'openai/coding': 'gpt-6.2-sol',
   'openai/codex': 'gpt-5.3-codex',
   'anthropic/best': 'claude-fable-5-2',
-  'anthropic/balanced': 'claude-sonnet-5-5',
+  'anthropic/balanced': 'claude-sonnet-5-6',
   'anthropic/fast': 'claude-haiku-5-5',
   'google/best': 'gemini-4-carbon',
   'google/balanced': 'gemini-3.8-flash',
@@ -1222,7 +1299,9 @@ export const MODEL_ALIASES: Record<string, string> = {
   'mistral/balanced': 'mistral/mistral-small-2603',
   'mistral/fast': 'mistral/ministral-8b-2512',
   'mistral/cheap': 'mistral/ministral-3b-2512',
-  'mistral/coding': 'mistral/codestral-2508',
+  'mistral/coding': 'mistral/mistral-large-4-0',
+  'mistral/mistral-5-0-flash': 'mistral/mistral-5-flash',
+  'mistral/mistral-5-0-nano': 'mistral/mistral-5-nano',
   'mistral/mistral-large-4': 'mistral/mistral-large-4-0',
   'mistral/mistral-medium-3.5': 'mistral/mistral-medium-2604',
   'mistral/mistral-small-4': 'mistral/mistral-small-2603',
@@ -1239,6 +1318,8 @@ export const MODEL_ALIASES: Record<string, string> = {
   'cohere/coding': 'cohere/north-mini-code-1-0',
   'cohere/fast': 'cohere/command-r7b-12-2024',
   'claude-fable-5.2': 'claude-fable-5-2',
+  'claude-opus-5.6': 'claude-opus-5-6',
+  'claude-sonnet-5.6': 'claude-sonnet-5-6',
   'claude-haiku-5.5': 'claude-haiku-5-5',
   'claude-fable-5.1': 'claude-fable-5-1',
   'claude-opus-5.5': 'claude-opus-5-5',

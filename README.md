@@ -359,7 +359,10 @@ Shipped so far:
   `nexus-ai-pro-studio` (mitigating CVE-2026-143945 and the December 2026 Node.js security releases);
 - 3.2.2 linear-time sitemap, Markdown, and HTML loader parsing (closing CWE-1333 ReDoS across
   `nexus-ai-pro/loaders/web`, `/loaders/markdown`, and `/loaders/html`; backported to `2.22.1` and
-  `1.25.1`).
+  `1.25.1`);
+- 3.2.3 the model registry and provider defaults, current as of 2026-12-28: Claude Opus 5.6 and
+  Sonnet 5.6, Gemini Helium and Nano Banana 3, Mistral 5 Flash and Nano, OpenAI `gpt-image-2.6-sunburst`,
+  and Runway's December video models.
 
 Upgrading from 2.x: 3.0 turns on three defaults 2.x kept opt-in, and `useDefaults('2.x')` keeps them
 off until you are ready; from 1.x, `npx nexus migrate src --write` moves your imports.

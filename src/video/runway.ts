@@ -21,7 +21,7 @@ const BASE_URL = 'https://api.dev.runwayml.com';
 const API_VERSION = '2024-11-06';
 const DEFAULT_MODEL = 'gen4.5';
 /**
- * The models Runway's API names, as its SDK and changelog listed them on 2026-12-15: every text-to-video
+ * The models Runway's API names, as its SDK and changelog listed them on 2026-12-28: every text-to-video
  * model, and Aleph, which only changes a video it is given.
  */
 const RUNWAY_MODELS = [
@@ -31,11 +31,16 @@ const RUNWAY_MODELS = [
   'gemini_omni_flash_1.2',
   'gemini_omni_flash_1.1',
   'gemini_omni_flash',
+  'seedance2_6',
   'seedance2_5',
   'seedance2_5_flash',
   'seedance2',
   'seedance2_fast',
   'seedance2_mini',
+  'pixverse_v7',
+  'muse_video_2',
+  'kling_4_5',
+  'kling_4',
   'hailuo3',
   'happyhorse_1_0',
   'grok_imagine_1_5',
@@ -79,8 +84,38 @@ const BY_MODEL: Record<string, Partial<VideoModelCapabilities>> = {
   seedance2: REFERENCED,
   seedance2_fast: REFERENCED,
   seedance2_mini: REFERENCED,
-  seedance2_5: REFERENCED,
+  seedance2_6: {
+    inputs: ['image', 'references', 'reference-videos'],
+    maxReferences: 30,
+    maxReferenceVideos: 10,
+    resolutions: ['720p', '1080p', '4k'],
+    audio: 'optional',
+  },
+  seedance2_5: { ...REFERENCED, resolutions: ['720p', '1080p', '4k'] },
   seedance2_5_flash: REFERENCED,
+  pixverse_v7: {
+    inputs: ['image', 'references', 'reference-videos'],
+    maxReferences: 30,
+    maxReferenceVideos: 5,
+    resolutions: ['480p', '720p', '1080p', '2k'],
+    audio: 'optional',
+  },
+  muse_video_2: {
+    inputs: ['image', 'references', 'reference-videos'],
+    maxReferenceVideos: 5,
+    resolutions: ['720p'],
+    audio: 'always',
+  },
+  kling_4_5: {
+    inputs: ['image'],
+    resolutions: ['480p', '1080p'],
+    audio: 'always',
+  },
+  kling_4: {
+    inputs: ['image', 'edit'],
+    resolutions: ['720p', '1080p', '4k'],
+    audio: 'optional',
+  },
   hailuo3: REFERENCED,
   wan3: { ...REFERENCED, maxReferences: 10 },
   wan3_prime: { ...REFERENCED, maxReferences: 10 },

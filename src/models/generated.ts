@@ -6,7 +6,7 @@ import type { AliasMetadata, ModelCapabilities } from '../types/providers.js';
 
 /** Provenance of the generated data, mirroring data/models/provenance.json. */
 export const GENERATED_REGISTRY_PROVENANCE = {
-  "verifiedAt": "2026-12-15",
+  "verifiedAt": "2026-12-28",
   "source": "provider documentation"
 } as const;
 
@@ -338,7 +338,7 @@ export const GENERATED_MODELS: Record<string, ModelCapabilities> = {
     "endpoints": [
       "messages"
     ],
-    "notes": "Anthropic retires it on 2027-01-22; migrate to claude-opus-5-5."
+    "notes": "Anthropic retires it on 2027-01-22; migrate to claude-opus-5-6."
   },
   "claude-opus-4-6": {
     "provider": "anthropic",
@@ -607,6 +607,60 @@ export const GENERATED_MODELS: Record<string, ModelCapabilities> = {
       "messages"
     ],
     "sampling": false,
+    "notes": "Thinking is always on, at effort medium by default. Rejects forced tool choice. Superseded by claude-opus-5-6."
+  },
+  "claude-opus-5-6": {
+    "provider": "anthropic",
+    "family": "claude-opus-5.6",
+    "inputModalities": [
+      "text",
+      "image"
+    ],
+    "outputModalities": [
+      "text"
+    ],
+    "streaming": true,
+    "toolCalling": true,
+    "structuredOutputs": false,
+    "jsonMode": false,
+    "reasoning": {
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "promptCaching": {
+      "explicit": true,
+      "ttls": [
+        "5m",
+        "1h"
+      ],
+      "minTokens": 1024,
+      "maxBreakpoints": 4
+    },
+    "toolChoice": false,
+    "parallelToolCalls": true,
+    "topK": false,
+    "penalties": false,
+    "seed": false,
+    "maxContextTokens": 1000000,
+    "maxOutputTokens": 128000,
+    "costPer1kInput": 0.004,
+    "costPer1kOutput": 0.02,
+    "costPer1kCachedInput": 0.0002,
+    "costPer1kCacheWrite": 0.005,
+    "qualityScore": 99,
+    "speedScore": 76,
+    "release": "2026-12-21",
+    "knowledgeCutoff": "2026-10",
+    "status": "stable",
+    "endpoints": [
+      "messages"
+    ],
+    "sampling": false,
     "notes": "Thinking is always on, at effort medium by default. Rejects forced tool choice."
   },
   "claude-sonnet-4-6": {
@@ -768,7 +822,61 @@ export const GENERATED_MODELS: Record<string, ModelCapabilities> = {
       "messages"
     ],
     "sampling": false,
-    "notes": "Effort none turns off up-front thinking only, at effort high or below. Rejects forced tool choice."
+    "notes": "Effort none turns off up-front thinking only, at effort high or below. Rejects forced tool choice. Superseded by claude-sonnet-5-6."
+  },
+  "claude-sonnet-5-6": {
+    "provider": "anthropic",
+    "family": "claude-sonnet-5.6",
+    "inputModalities": [
+      "text",
+      "image"
+    ],
+    "outputModalities": [
+      "text"
+    ],
+    "streaming": true,
+    "toolCalling": true,
+    "structuredOutputs": false,
+    "jsonMode": false,
+    "reasoning": {
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "promptCaching": {
+      "explicit": true,
+      "ttls": [
+        "5m",
+        "1h"
+      ],
+      "minTokens": 1024,
+      "maxBreakpoints": 4
+    },
+    "toolChoice": false,
+    "parallelToolCalls": true,
+    "topK": false,
+    "penalties": false,
+    "seed": false,
+    "maxContextTokens": 1000000,
+    "maxOutputTokens": 128000,
+    "costPer1kInput": 0.002,
+    "costPer1kOutput": 0.01,
+    "costPer1kCachedInput": 0.0001,
+    "costPer1kCacheWrite": 0.0025,
+    "qualityScore": 98,
+    "speedScore": 88,
+    "release": "2026-12-21",
+    "knowledgeCutoff": "2026-10",
+    "status": "stable",
+    "endpoints": [
+      "messages"
+    ],
+    "sampling": false,
+    "notes": "Thinking is always on, at effort medium by default. Rejects forced tool choice."
   },
   "cohere/c4ai-aya-expanse-32b": {
     "provider": "cohere",
@@ -1527,7 +1635,7 @@ export const GENERATED_MODELS: Record<string, ModelCapabilities> = {
     "endpoints": [
       "generateContent"
     ],
-    "notes": "The output price is the image rate; text output costs less. Google deprecated it on 2026-10-06 with no shutdown date yet; gemini-nano-banana-2.1 succeeds it."
+    "notes": "The output price is the image rate; text output costs less. Google deprecated it on 2026-10-06 with no shutdown date yet; gemini-nano-banana-3 succeeds it."
   },
   "gemini-3.1-flash-lite": {
     "provider": "google",
@@ -2041,6 +2149,106 @@ export const GENERATED_MODELS: Record<string, ModelCapabilities> = {
       "generateContent"
     ],
     "notes": "From 2027-01-12, cache writes cost 1.25x input and cached content defaults to a 5-minute minimum TTL."
+  },
+  "gemini-helium": {
+    "provider": "google",
+    "family": "gemini-4",
+    "inputModalities": [
+      "text",
+      "image",
+      "audio",
+      "video",
+      "pdf"
+    ],
+    "outputModalities": [
+      "text"
+    ],
+    "streaming": true,
+    "toolCalling": true,
+    "structuredOutputs": true,
+    "jsonMode": true,
+    "reasoning": {
+      "efforts": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ]
+    },
+    "promptCaching": {
+      "explicit": false,
+      "ttls": [
+        "5m",
+        "1h"
+      ]
+    },
+    "toolChoice": true,
+    "topK": true,
+    "seed": true,
+    "penalties": true,
+    "maxContextTokens": 1048576,
+    "maxOutputTokens": 65536,
+    "costPer1kInput": 0.0015,
+    "costPer1kOutput": 0.0075,
+    "costPer1kCachedInput": 0.000075,
+    "qualityScore": 97,
+    "speedScore": 92,
+    "release": "2026-12-18",
+    "status": "stable",
+    "endpoints": [
+      "generateContent"
+    ],
+    "notes": "From 2027-01-12, cache writes cost 1.25x input and cached content defaults to a 5-minute minimum TTL."
+  },
+  "gemini-nano-banana-3": {
+    "provider": "google",
+    "family": "gemini-nano-banana-3",
+    "inputModalities": [
+      "text",
+      "image",
+      "video",
+      "pdf"
+    ],
+    "outputModalities": [
+      "text",
+      "image"
+    ],
+    "streaming": true,
+    "toolCalling": false,
+    "structuredOutputs": false,
+    "jsonMode": true,
+    "reasoning": {
+      "efforts": [
+        "minimal",
+        "medium",
+        "high"
+      ]
+    },
+    "promptCaching": {
+      "explicit": false,
+      "ttls": [
+        "5m",
+        "1h"
+      ]
+    },
+    "toolChoice": true,
+    "topK": true,
+    "seed": true,
+    "penalties": true,
+    "maxContextTokens": 131072,
+    "maxOutputTokens": 65536,
+    "costPer1kInput": 0.0015,
+    "costPer1kOutput": 0.03,
+    "costPer1kCachedInput": 0.000375,
+    "qualityScore": 94,
+    "speedScore": 88,
+    "release": "2026-12-08",
+    "status": "stable",
+    "endpoints": [
+      "generateContent"
+    ],
+    "notes": "The output price is the image rate ($30/M tokens; ~$0.034 at 1K, $0.050 at 2K, $0.113 at 4K, $0.340 at 8K); text output costs $7.50/M."
   },
   "gpt-4.1": {
     "provider": "openai",
@@ -3561,8 +3769,9 @@ export const GENERATED_MODELS: Record<string, ModelCapabilities> = {
     "penalties": true,
     "maxContextTokens": 131072,
     "maxOutputTokens": 65536,
-    "costPer1kInput": 0.000075,
-    "costPer1kOutput": 0.0003,
+    "costPer1kInput": 0.00017,
+    "costPer1kOutput": 0.00035999999999999997,
+    "costPer1kCachedInput": 0.00009,
     "qualityScore": 70,
     "speedScore": 100,
     "release": "2025",
@@ -3692,7 +3901,7 @@ export const GENERATED_MODELS: Record<string, ModelCapabilities> = {
     "endpoints": [
       "chat"
     ],
-    "notes": "Code model for fill-in-the-middle and code generation. Mistral retires it on 2026-12-31 and names no replacement."
+    "notes": "Code model for fill-in-the-middle and code generation. Mistral retires it on 2026-12-31; migrate to mistral/mistral-5-flash or mistral/mistral-large-4-0."
   },
   "mistral/ministral-14b-2512": {
     "provider": "mistral",
@@ -3786,6 +3995,84 @@ export const GENERATED_MODELS: Record<string, ModelCapabilities> = {
     "endpoints": [
       "chat"
     ]
+  },
+  "mistral/mistral-5-flash": {
+    "provider": "mistral",
+    "family": "mistral-5-flash",
+    "inputModalities": [
+      "text",
+      "image"
+    ],
+    "outputModalities": [
+      "text"
+    ],
+    "streaming": true,
+    "toolCalling": true,
+    "structuredOutputs": true,
+    "jsonMode": true,
+    "reasoning": {
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ]
+    },
+    "toolChoice": true,
+    "parallelToolCalls": true,
+    "seed": true,
+    "penalties": true,
+    "maxContextTokens": 1000000,
+    "maxOutputTokens": 256000,
+    "costPer1kInput": 0.00020999999999999998,
+    "costPer1kOutput": 0.0006,
+    "costPer1kCachedInput": 0.000025,
+    "qualityScore": 93,
+    "speedScore": 92,
+    "release": "2026-12-17",
+    "status": "preview",
+    "endpoints": [
+      "chat"
+    ],
+    "notes": "Public preview. Rejects reasoning effort none; defaults to high."
+  },
+  "mistral/mistral-5-nano": {
+    "provider": "mistral",
+    "family": "mistral-5-nano",
+    "inputModalities": [
+      "text",
+      "image"
+    ],
+    "outputModalities": [
+      "text"
+    ],
+    "streaming": true,
+    "toolCalling": true,
+    "structuredOutputs": true,
+    "jsonMode": true,
+    "reasoning": {
+      "efforts": [
+        "low",
+        "high",
+        "max"
+      ]
+    },
+    "toolChoice": true,
+    "parallelToolCalls": true,
+    "seed": true,
+    "penalties": true,
+    "maxContextTokens": 1000000,
+    "maxOutputTokens": 256000,
+    "costPer1kInput": 0.00010499999999999999,
+    "costPer1kOutput": 0.0003,
+    "costPer1kCachedInput": 0.0000125,
+    "qualityScore": 86,
+    "speedScore": 96,
+    "release": "2026-12-17",
+    "status": "preview",
+    "endpoints": [
+      "chat"
+    ],
+    "notes": "Public preview. Rejects reasoning effort none; defaults to high."
   },
   "mistral/mistral-large-2512": {
     "provider": "mistral",
@@ -3955,7 +4242,7 @@ export const GENERATED_MODELS: Record<string, ModelCapabilities> = {
 };
 
 export const GENERATED_MODEL_ALIASES: Record<string, string> = {
-  "anthropic/balanced": "claude-sonnet-5-5",
+  "anthropic/balanced": "claude-sonnet-5-6",
   "anthropic/best": "claude-fable-5-2",
   "anthropic/fast": "claude-haiku-5-5",
   "claude-fable-5.0": "claude-fable-5",
@@ -3975,10 +4262,12 @@ export const GENERATED_MODEL_ALIASES: Record<string, string> = {
   "claude-opus-4.8": "claude-opus-4-8",
   "claude-opus-5.0": "claude-opus-5",
   "claude-opus-5.5": "claude-opus-5-5",
+  "claude-opus-5.6": "claude-opus-5-6",
   "claude-sonnet-4-6-latest": "claude-sonnet-4-6",
   "claude-sonnet-4.6": "claude-sonnet-4-6",
   "claude-sonnet-5.0": "claude-sonnet-5",
   "claude-sonnet-5.5": "claude-sonnet-5-5",
+  "claude-sonnet-5.6": "claude-sonnet-5-6",
   "cohere/best": "cohere/command-a-plus-05-2026",
   "cohere/coding": "cohere/north-mini-code-1-0",
   "cohere/fast": "cohere/command-r7b-12-2024",
@@ -4004,8 +4293,10 @@ export const GENERATED_MODEL_ALIASES: Record<string, string> = {
   "mistral/balanced": "mistral/mistral-small-2603",
   "mistral/best": "mistral/mistral-large-4-0",
   "mistral/cheap": "mistral/ministral-3b-2512",
-  "mistral/coding": "mistral/codestral-2508",
+  "mistral/coding": "mistral/mistral-large-4-0",
   "mistral/fast": "mistral/ministral-8b-2512",
+  "mistral/mistral-5-0-flash": "mistral/mistral-5-flash",
+  "mistral/mistral-5-0-nano": "mistral/mistral-5-nano",
   "mistral/mistral-large-3": "mistral/mistral-large-2512",
   "mistral/mistral-large-4": "mistral/mistral-large-4-0",
   "mistral/mistral-medium-3.5": "mistral/mistral-medium-2604",
@@ -4023,314 +4314,334 @@ export const GENERATED_ALIAS_METADATA: Record<string, AliasMetadata> = {
   "anthropic/balanced": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "anthropic/best": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "anthropic/fast": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-fable-5.0": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-fable-5.1": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-fable-5.2": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-haiku-4-5": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-haiku-4-5-latest": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-haiku-4.5": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-haiku-5.5": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-opus-4-5": {
     "stage": "deprecated",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-opus-4-5-latest": {
     "stage": "deprecated",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-opus-4-6-latest": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-opus-4-7-latest": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-opus-4.5": {
     "stage": "deprecated",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-opus-4.6": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-opus-4.7": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-opus-4.8": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-opus-5.0": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-opus-5.5": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
+  },
+  "claude-opus-5.6": {
+    "stage": "stable",
+    "floating": false,
+    "verifiedAt": "2026-12-28"
   },
   "claude-sonnet-4-6-latest": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-sonnet-4.6": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-sonnet-5.0": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "claude-sonnet-5.5": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
+  },
+  "claude-sonnet-5.6": {
+    "stage": "stable",
+    "floating": false,
+    "verifiedAt": "2026-12-28"
   },
   "cohere/best": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "cohere/coding": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "cohere/fast": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "cohere/reasoning": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "cohere/vision": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "deepseek/balanced": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "deepseek/best": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "deepseek/cheap": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "deepseek/deepseek-v4-flash": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "deepseek/deepseek-v4-flash-vision-exp": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "deepseek/fast": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "gemini-flash-latest": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "gemini-flash-lite-latest": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "gemini-pro-latest": {
     "stage": "preview",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "google/balanced": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "google/best": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "google/cheap": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "google/fast": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "gpt-5.6": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "groq/best": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "groq/cheap": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "groq/fast": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "mistral/balanced": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "mistral/best": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "mistral/cheap": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "mistral/coding": {
-    "stage": "deprecated",
+    "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "mistral/fast": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
+  },
+  "mistral/mistral-5-0-flash": {
+    "stage": "preview",
+    "floating": false,
+    "verifiedAt": "2026-12-28"
+  },
+  "mistral/mistral-5-0-nano": {
+    "stage": "preview",
+    "floating": false,
+    "verifiedAt": "2026-12-28"
   },
   "mistral/mistral-large-3": {
     "stage": "deprecated",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "mistral/mistral-large-4": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "mistral/mistral-medium-3.5": {
     "stage": "deprecated",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "mistral/mistral-small-4": {
     "stage": "stable",
     "floating": false,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "openai/balanced": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "openai/best": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "openai/cheap": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "openai/codex": {
     "stage": "deprecated",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "openai/coding": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "openai/fast": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   },
   "openai/pro": {
     "stage": "stable",
     "floating": true,
-    "verifiedAt": "2026-12-15"
+    "verifiedAt": "2026-12-28"
   }
 };
 
 /** Count of generated entries, so a drift check can report a difference without a deep compare. */
-export const GENERATED_MODEL_COUNT = 99;
+export const GENERATED_MODEL_COUNT = 105;

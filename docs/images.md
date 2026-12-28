@@ -372,7 +372,7 @@ or `not-found`.
 ## The adapters in detail
 
 **OpenAI.** `OpenAIImageProvider` takes `OpenAIImageProviderConfig`: the API key, base URL,
-organization and project headers, default headers, a default model (`gpt-image-2`), `maxInputBytes`
+organization and project headers, default headers, a default model (`gpt-image-2.6-sunburst`), `maxInputBytes`
 (50 MiB), a `fetch`, `includeRawResponse`, and a `maskTransformer`. When OpenAI's own moderation
 refuses, it raises `OpenAIImageProviderError`, with `OpenAIModerationDetails` naming the stage and the
 categories.

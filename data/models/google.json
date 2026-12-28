@@ -121,6 +121,38 @@
       "endpoints": ["generateContent"],
       "notes": "From 2027-01-12, cache writes cost 1.25x input and cached content defaults to a 5-minute minimum TTL."
     },
+    "gemini-helium": {
+      "provider": "google",
+      "family": "gemini-4",
+      "inputModalities": ["text", "image", "audio", "video", "pdf"],
+      "outputModalities": ["text"],
+      "streaming": true,
+      "toolCalling": true,
+      "structuredOutputs": true,
+      "jsonMode": true,
+      "reasoning": {
+        "efforts": ["minimal", "low", "medium", "high", "xhigh"]
+      },
+      "promptCaching": {
+        "explicit": false,
+        "ttls": ["5m", "1h"]
+      },
+      "toolChoice": true,
+      "topK": true,
+      "seed": true,
+      "penalties": true,
+      "maxContextTokens": 1048576,
+      "maxOutputTokens": 65536,
+      "costPer1kInput": 0.0015,
+      "costPer1kOutput": 0.0075,
+      "costPer1kCachedInput": 0.000075,
+      "qualityScore": 97,
+      "speedScore": 92,
+      "release": "2026-12-18",
+      "status": "stable",
+      "endpoints": ["generateContent"],
+      "notes": "From 2027-01-12, cache writes cost 1.25x input and cached content defaults to a 5-minute minimum TTL."
+    },
     "gemini-3.8-flash": {
       "provider": "google",
       "family": "gemini-3.8",
@@ -418,6 +450,38 @@
       "endpoints": ["generateContent"],
       "notes": "The output price is the image rate; text output costs less."
     },
+    "gemini-nano-banana-3": {
+      "provider": "google",
+      "family": "gemini-nano-banana-3",
+      "inputModalities": ["text", "image", "video", "pdf"],
+      "outputModalities": ["text", "image"],
+      "streaming": true,
+      "toolCalling": false,
+      "structuredOutputs": false,
+      "jsonMode": true,
+      "reasoning": {
+        "efforts": ["minimal", "medium", "high"]
+      },
+      "promptCaching": {
+        "explicit": false,
+        "ttls": ["5m", "1h"]
+      },
+      "toolChoice": true,
+      "topK": true,
+      "seed": true,
+      "penalties": true,
+      "maxContextTokens": 131072,
+      "maxOutputTokens": 65536,
+      "costPer1kInput": 0.0015,
+      "costPer1kOutput": 0.03,
+      "costPer1kCachedInput": 0.000375,
+      "qualityScore": 94,
+      "speedScore": 88,
+      "release": "2026-12-08",
+      "status": "stable",
+      "endpoints": ["generateContent"],
+      "notes": "The output price is the image rate ($30/M tokens; ~$0.034 at 1K, $0.050 at 2K, $0.113 at 4K, $0.340 at 8K); text output costs $7.50/M."
+    },
     "gemini-3.1-flash-image": {
       "provider": "google",
       "family": "gemini-3.1-image",
@@ -446,7 +510,7 @@
       "release": "2026-02",
       "status": "deprecated",
       "endpoints": ["generateContent"],
-      "notes": "The output price is the image rate; text output costs less. Google deprecated it on 2026-10-06 with no shutdown date yet; gemini-nano-banana-2.1 succeeds it."
+      "notes": "The output price is the image rate; text output costs less. Google deprecated it on 2026-10-06 with no shutdown date yet; gemini-nano-banana-3 succeeds it."
     },
     "gemini-2.5-pro": {
       "provider": "google",

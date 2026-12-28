@@ -670,7 +670,7 @@ test('OpenAIImageProvider sends multipart image edits without overriding the for
   const result = await provider.edit(
     {
       prompt: 'Edit the supplied images',
-      model: 'gpt-image-2',
+      model: 'gpt-image-2.6-sunburst',
       count: 1,
       dimensions: { width: 1024, height: 1536 },
       quality: 'medium',
@@ -693,7 +693,7 @@ test('OpenAIImageProvider sends multipart image edits without overriding the for
 
   const form = captured.init.body;
   assert.ok(form instanceof FormData);
-  assert.equal(form.get('model'), 'gpt-image-2');
+  assert.equal(form.get('model'), 'gpt-image-2.6-sunburst');
   assert.equal(form.get('prompt'), 'Edit the supplied images');
   assert.equal(form.get('n'), '1');
   assert.equal(form.get('size'), '1024x1536');

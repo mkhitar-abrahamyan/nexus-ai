@@ -18,14 +18,14 @@
     "kind": "retriever",
     "version": 1
   },
-  "nexusVersion": "3.2.2",
-  "verifiedAt": "2026-12-24T04:32:44.953Z",
+  "nexusVersion": "3.2.3",
+  "verifiedAt": "2026-12-28T09:30:08.398Z",
   "runtime": "node 24.22.1 win32 x64",
   "compatible": true,
   "passed": true,
   "checks": [
     {
-      "name": "declares support for nexus-ai-pro 3.2.2",
+      "name": "declares support for nexus-ai-pro 3.2.3",
       "ok": true
     },
     {
@@ -64,8 +64,8 @@
   "benchmark": {
     "add": {
       "calls": 2,
-      "p50Ms": 0.01,
-      "p95Ms": 0.42
+      "p50Ms": 0.02,
+      "p95Ms": 0.4
     },
     "retrieve": {
       "calls": 6,
@@ -78,5 +78,5 @@
       "p95Ms": 0.02
     }
   },
-  "digest": "a775e955cd2ef719c949ee35d96694f2cdd474f70b6e7d6fcbf8abac595ba6fb"
+  "digest": "5784824145d0cd9a219141114ae375c3ecf2c7d781bc7168da013f21692868a5"
 }

@@ -240,7 +240,7 @@ test('rules routing supports comparison, membership, and wildcard conditions', (
   assert.equal(support.model, 'claude-haiku-5-5');
 
   const fallback = routeWith(routerConfig(rules), {});
-  assert.equal(fallback.model, 'claude-sonnet-5-5');
+  assert.equal(fallback.model, 'claude-sonnet-5-6');
 });
 
 test('rules routing matches on tool presence and user identity', () => {
